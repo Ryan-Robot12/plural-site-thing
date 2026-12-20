@@ -1,24 +1,10 @@
-package pluralsite.managers;
+package managers;
 
 import java.io.*;
 import java.util.*;
-
-/**
-  * The Graph interface is based on the implementation developed for use with the
- * textbook:
- *
- * Data Structures and Algorithms in Java, Sixth Edition Michael T. Goodrich,
- * Roberto Tamassia, and Michael H. Goldwasser John Wiley and Sons, 2014
- *
- * @author Dr. King
- * @author Ryan Atack
- *
- * @param <V> the type of vertices in the graph
- * @param <E> the type of edges in the graph
- */
 import edu.ncsu.csc316.dsa.graph.Graph;
-import pluralsite.data.Alter;
-import pluralsite.data.Chat;
+import data.Alter;
+import data.Chat;
 
 public class ChatManager {
 

@@ -7,6 +7,10 @@
 			<attribute name="module" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="C:/Users/ratac/Documents/java-code/pluralsite/pluralsite/util/DataStructures.jar"/>
+	<classpathentry kind="lib" path="C:/Users/ratac/Documents/java-code/pluralsite/util/DataStructures.jar">
+		<attributes>
+			<attribute name="module" value="true"/>
+		</attributes>
+	</classpathentry>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

@@ -1,4 +1,4 @@
-package pluralsite.data;
+package data;
 
 import java.io.*;
 import java.util.*;

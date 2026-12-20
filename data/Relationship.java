@@ -1,4 +1,4 @@
-package pluralsite.data;
+package data;
 
 public class Relationship {
 	private String relationshipType;

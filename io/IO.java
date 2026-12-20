@@ -1,10 +1,10 @@
-package pluralsite.io;
+package io;
 
 import java.io.*;
 import java.util.*;
 
 import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
-import pluralsite.data.Alter;
+import data.Alter;
 
 public class IO {
 

@@ -1,40 +1,48 @@
-package pluralsite.managers;
+package managers;
 
-import java.io.*;
 import java.util.*;
 
-import pluralsite.data.Alter;
+import data.Alter;
 
 public class GroupManager {
 
 	private Map<String, List<Alter>> groups;
 
 	public GroupManager(Map<String, List<Alter>> initialGroups) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+		this.groups = initialGroups;
 	}
 
 	public void createGroup(String name) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+		groups.put(name, new ArrayList<Alter>());
 	}
 
 	public List<Alter> removeGroup(String name) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+		return groups.remove(name);
 	}
 
-	public void addAlterToGroup(String group, Alter alter) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public boolean addAlterToGroup(String groupName, Alter alter) {
+		List<Alter> group = groups.get(groupName);
+		if (group == null) {
+			return false;
+		}
+		group.addLast(alter);
+		return true;
 	}
 
-	public boolean removeAlterFromGroup(String group, Alter alter) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public boolean removeAlterFromGroup(String groupName, Alter alter) {
+		List<Alter> group = groups.get(groupName);
+		if (group == null) {
+			return false;
+		}
+		return group.remove(alter);
 	}
 
 	public Iterable<String> getGroups() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+		return groups.keySet();
 	}
 
-	public List<Alter> getAltersInGroup(String group) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public List<Alter> getAltersInGroup(String groupName) {
+		return groups.remove(groupName);
 	}
 
 }

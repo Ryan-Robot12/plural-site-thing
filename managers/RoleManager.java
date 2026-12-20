@@ -1,9 +1,9 @@
-package pluralsite.managers;
+package managers;
 
 import java.io.*;
 import java.util.*;
 
-import pluralsite.data.Alter;
+import data.Alter;
 
 public class RoleManager {
 

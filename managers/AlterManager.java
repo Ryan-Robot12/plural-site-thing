@@ -1,11 +1,8 @@
-package pluralsite.managers;
-
-import java.io.*;
-import java.util.*;
+package managers;
 
 import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
-import pluralsite.data.Alter;
-import pluralsite.io.IO;
+import data.Alter;
+import io.IO;
 
 public class AlterManager {
 	private SeparateChainingHashMap<String, SeparateChainingHashMap<String, Alter>> systems;

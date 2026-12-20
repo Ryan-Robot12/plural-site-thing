@@ -1,12 +1,12 @@
-package pluralsite.managers;
+package managers;
 
 import java.io.*;
 import java.util.*;
 
 import edu.ncsu.csc316.dsa.graph.AdjacencyMapGraph;
 import edu.ncsu.csc316.dsa.graph.Graph;
-import pluralsite.data.Alter;
-import pluralsite.data.Relationship;
+import data.Alter;
+import data.Relationship;
 
 public class RelationshipManager {
 	private Graph<Alter, Relationship> relationships;

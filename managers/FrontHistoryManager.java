@@ -1,15 +1,16 @@
-package pluralsite.managers;
+package managers;
 
 import java.io.*;
 import java.util.*;
 
-import pluralsite.data.Alter;
-import pluralsite.data.FrontEntry;
+import data.Alter;
+import data.FrontEntry;
 
 public class FrontHistoryManager {
 
 	private Map<Alter, FrontEntry> frontHistory;
 	private Map<Alter, FrontEntry> coFrontHistory;
+	private Map<Alter, FrontEntry> coConciousHistory;
 	private Map<Alter, FrontEntry> passiveInfluenceHistory;
 
 	public void addAlterToFront(Alter alter, String message) {

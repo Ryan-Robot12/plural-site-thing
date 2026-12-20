@@ -1,10 +1,10 @@
-package pluralsite.managers;
+package managers;
 
 import java.io.*;
 import java.util.*;
 
-import pluralsite.data.Alter;
-import pluralsite.data.JournalEntry;
+import data.Alter;
+import data.JournalEntry;
 
 public class JournalManager {
 

@@ -1,17 +1,17 @@
-package pluralsite.core;
+package core;
 
 import java.io.*;
 import java.util.*;
 
-import pluralsite.managers.AlterManager;
-import pluralsite.managers.ChatManager;
-import pluralsite.managers.FrontHistoryManager;
-import pluralsite.managers.FrontManager;
-import pluralsite.managers.GenderManager;
-import pluralsite.managers.GroupManager;
-import pluralsite.managers.JournalManager;
-import pluralsite.managers.RelationshipManager;
-import pluralsite.managers.RoleManager;
+import managers.AlterManager;
+import managers.ChatManager;
+import managers.FrontHistoryManager;
+import managers.FrontManager;
+import managers.GenderManager;
+import managers.GroupManager;
+import managers.JournalManager;
+import managers.RelationshipManager;
+import managers.RoleManager;
 
 public class BackendManager {
 
