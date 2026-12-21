@@ -1,41 +1,101 @@
 package data;
 
-import java.io.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
+import edu.ncsu.csc316.dsa.map.Map;
+
 import java.awt.Color;
+import java.time.LocalDateTime;
 
 public class Alter {
-
-	public String getSystemid() {
-		return systemid;
+	private String systemID;
+	private String alterID;
+	private String firstName;
+	private String lastName;
+	private int age;
+	private List<String> roles;
+	private List<String> pronouns;
+	private String extraData;
+	private Map<String, String> images;
+	private Color color;
+	private Map<String, String> extraFields;
+	private boolean deleted;
+	private boolean archived;
+	private List<FrontEntry> frontHistory;
+	private Journal journal;
+	
+	public Alter(String systemID, String alterID) {
+		this(systemID, alterID, "", "", 0, new ArrayList<String>(), new ArrayList<String>(), "", new SeparateChainingHashMap<String, String>(),
+				new Color(0, 0, 0), new SeparateChainingHashMap<String, String>(), false, false, new ArrayList<FrontEntry>(), new Journal());
 	}
 
-	public void setSystemid(String systemid) {
-		this.systemid = systemid;
+	public Alter(String systemID, String alterID, String firstName, String lastName, int age,
+					List<String> roles, List<String> pronouns, String extraData, Map<String, String> images,
+					Color color, Map<String, String> extraFields, boolean deleted, boolean archived,
+					List<FrontEntry> frontHistory, Journal journal) {
+		setSystemID(systemID);
+		setAlterID(alterID);
+		setFirst(firstName);
+		setLast(lastName);
+		setAge(age);
+		setRoles(roles);
+		setPronouns(pronouns);
+		setExtraData(extraData);
+		setImages(images);
+		setColor(color);
+		setExtraFields(extraFields);
+		setDeleted(deleted);
+		setArchived(archived);
+		setFrontHistory(frontHistory);
+		this.journal = journal;
+		this.journal.setAlter(this);
+	}
+
+	public Map<String, String> toJson() {
+		throw new UnsupportedOperationException("The method is not implemented yet.");
+	}
+	
+	public void addFrontTime(Date start, Date end) {
+		throw new UnsupportedOperationException("The method is not implemented yet.");
+	}
+
+	public boolean removeFrontHistoryEntry(Date startDate) {
+		throw new UnsupportedOperationException("The method is not implemented yet.");
+	}
+	
+	public String getSystemid() {
+		return systemID;
+	}
+
+	public void setSystemID(String systemid) {
+		this.systemID = systemid;
 	}
 
 	public String getAlterid() {
-		return alterid;
+		return alterID;
 	}
 
-	public void setAlterid(String alterid) {
-		this.alterid = alterid;
+	public void setAlterID(String alterid) {
+		this.alterID = alterid;
 	}
 
 	public String getFname() {
-		return fname;
+		return firstName;
 	}
 
-	public void setFname(String fname) {
-		this.fname = fname;
+	public void setFirst(String fname) {
+		this.firstName = fname;
 	}
 
 	public String getLname() {
-		return lname;
+		return lastName;
 	}
 
-	public void setLname(String lname) {
-		this.lname = lname;
+	public void setLast(String lname) {
+		this.lastName = lname;
 	}
 
 	public int getAge() {
@@ -71,19 +131,11 @@ public class Alter {
 	}
 
 	public Map<String, String> getImgpaths() {
-		return imgpaths;
+		return images;
 	}
 
-	public void setImgpaths(Map<String, String> imgpaths) {
-		this.imgpaths = imgpaths;
-	}
-
-	public String getPrefix() {
-		return prefix;
-	}
-
-	public void setPrefix(String prefix) {
-		this.prefix = prefix;
+	public void setImages(Map<String, String> imgpaths) {
+		this.images = imgpaths;
 	}
 
 	public Color getColor() {
@@ -118,44 +170,11 @@ public class Alter {
 		this.archived = archived;
 	}
 
-	public Map<Date, Date> getFrontHistory() {
+	public List<FrontEntry> getFrontHistory() {
 		return frontHistory;
 	}
 
-	public void setFrontHistory(Map<Date, Date> frontHistory) {
+	public void setFrontHistory(List<FrontEntry> frontHistory) {
 		this.frontHistory = frontHistory;
 	}
-
-	String systemid;
-	String alterid;
-	String fname;
-	String lname;
-	int age;
-	List<String> roles;
-	List<String> pronouns;
-	String extraData;
-	Map<String, String> imgpaths;
-	String prefix;
-	private Color color;
-	private Map<String, String> extraFields;
-	private boolean deleted;
-	private boolean archived;
-	private Map<Date, Date> frontHistory;
-
-	public Alter(String systemid, String alterid, String fname, String lname, int age, List<String> roles, List<String> genders, String extraData, Map<String, String> imgpaths, String prefix) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public Map<String, String> to_json() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-	
-	public void addFrontTime(Date start, Date end) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public boolean removeFrontHistoryEntry(Date startDate) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
 }

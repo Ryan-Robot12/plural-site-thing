@@ -1,20 +1,37 @@
 package data;
 
-import java.io.*;
+import java.time.LocalDateTime;
 import java.util.*;
 
 public class JournalEntry {
 
-	private Date entryDate;
-	private Alter alter = null;
-	private String entryData;
-
-	public JournalEntry(Alter alter, String entry) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public LocalDateTime timestamp;
+	public Alter alter;
+	public String entryData;
+	public List<String> attachments;
+	public boolean deleted;
+	public boolean archived;
+	public int id;
+	
+	public JournalEntry(Alter alter, String entry, int id) {
+		this(alter, entry, new ArrayList<String>(), id);
+	}
+	
+	public JournalEntry(Alter alter, String entry, List<String> attachments, int id) {
+		this(alter, entry, LocalDateTime.now(), attachments, false, id);
 	}
 
-	public void doGettersAndSetters() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public JournalEntry(Alter alter, String entry, LocalDateTime timestamp, List<String> attachments, boolean archived, int id) {
+		this.alter = alter;
+		this.entryData = entry;
+		this.timestamp = LocalDateTime.now();
+		this.attachments = attachments;
+		this.archived = archived;
+		this.deleted = false;
+		this.id = id;
 	}
-
+	
+	public void delete() {
+		this.deleted = true;
+	}
 }

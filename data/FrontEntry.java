@@ -1,12 +1,13 @@
 package data;
 
 import java.io.*;
+import java.time.LocalDateTime;
 import java.util.*;
 
 public class FrontEntry {
 
-	private Date start;
-	private int newField;
+	private LocalDateTime start;
+	private LocalDateTime end;
 	private Alter alter;
 	private String note;
 
