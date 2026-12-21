@@ -1,45 +1,75 @@
 package managers;
 
-import java.io.*;
-import java.util.*;
-
-import data.Alter;
+import core.Alter;
+import edu.ncsu.csc316.dsa.map.Map;
+import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
+import edu.ncsu.csc316.dsa.set.HashSet;
+import edu.ncsu.csc316.dsa.set.Set;
 
 public class RoleManager {
 
-	Map<String, List<Alter>> rolesToAlters;
-	Set<String> uniqueRoles;
-
-	public static boolean saveRoleMap() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	private Map<String, Set<Alter>> rolesToAlters;
+	private Set<String> uniqueRoles;
+	
+	public RoleManager() {
+		this(new SeparateChainingHashMap<String, Set<Alter>>(), new HashSet<String>());
+	}
+	
+	public RoleManager(Map<String, Set<Alter>> initialRoles, Set<String> uniqueRoles) {
+		this.rolesToAlters = initialRoles;
+		this.uniqueRoles = uniqueRoles;
+	}
+	
+	public Map<String, Set<Alter>> getRolesMap() {
+		return rolesToAlters;
+	}
+	
+	public Set<String> getUniqueRoles() {
+		return uniqueRoles;
 	}
 
-	public static boolean loadRoleMap() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public boolean addRole(String role) {
+		if (uniqueRoles.contains(role)) {
+			return false;
+		}
+		uniqueRoles.add(role);
+		rolesToAlters.put(role, new HashSet<Alter>());
+		// TODO: IO
+		return true;
 	}
 
-	public static boolean saveUniqueRoles() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public boolean removeRole(String role) {
+		if (!uniqueRoles.contains(role)) {
+			return false;
+		}
+		uniqueRoles.remove(role);
+		rolesToAlters.remove(role);
+		return true;
 	}
 
-	public static boolean loadUniqueRoles() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public boolean addAlterToRole(Alter alter, String role) {
+		if (uniqueRoles.contains(role)) {
+			return false;
+		}
+		Set<Alter> altersInRole = rolesToAlters.get(role);
+		if (altersInRole == null) {
+			rolesToAlters.put(role, new HashSet<Alter>());
+			altersInRole = rolesToAlters.get(role);
+		}
+		altersInRole.add(alter);
+		return true;
 	}
 
-	public static boolean addRole(String role) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public boolean removeAlterFromRole(Alter alter, String role) {
+		if (uniqueRoles.contains(role)) {
+			return false;
+		}
+		Set<Alter> altersInRole = rolesToAlters.get(role);
+		if (altersInRole == null) {
+			rolesToAlters.put(role, new HashSet<Alter>());
+			altersInRole = rolesToAlters.get(role);
+		}
+		altersInRole.remove(alter);
+		return true;
 	}
-
-	public static boolean removeRole(String role) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public static boolean addAlterToRole(Alter alter, String role) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public static boolean removeAlterFromRole(Alter alter, String role) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
 }

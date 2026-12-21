@@ -3,6 +3,8 @@ package data;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import core.Alter;
+
 public class JournalEntry {
 
 	public LocalDateTime timestamp;

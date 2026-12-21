@@ -1,8 +1,10 @@
-package data;
+package core;
 
 import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
+
+import data.JournalEntry;
 
 public class Journal {
 	private int nextEntryID = 0;

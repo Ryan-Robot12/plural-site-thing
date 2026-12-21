@@ -1,17 +1,6 @@
-package core;
+package managers;
 
-import java.io.*;
-import java.util.*;
-
-import data.Journal;
-import managers.AlterManager;
-import managers.ChatManager;
-import managers.FrontHistoryManager;
-import managers.FrontManager;
-import managers.GenderManager;
-import managers.GroupManager;
-import managers.RelationshipManager;
-import managers.RoleManager;
+import core.Journal;
 
 public class BackendManager {
 

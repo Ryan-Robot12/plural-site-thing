@@ -1,9 +1,11 @@
-package data;
+package core;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import data.FrontEntry;
+import data.FrontStatus;
 import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
 import edu.ncsu.csc316.dsa.map.Map;
 
@@ -26,16 +28,17 @@ public class Alter {
 	private boolean archived;
 	private List<FrontEntry> frontHistory;
 	private Journal journal;
-	
+	private FrontStatus status = FrontStatus.NONE;
+
 	public Alter(String systemID, String alterID) {
 		this(systemID, alterID, "", "", 0, new ArrayList<String>(), new ArrayList<String>(), "", new SeparateChainingHashMap<String, String>(),
-				new Color(0, 0, 0), new SeparateChainingHashMap<String, String>(), false, false, new ArrayList<FrontEntry>(), new Journal());
+				new Color(0, 0, 0), new SeparateChainingHashMap<String, String>(), false, false, new ArrayList<FrontEntry>(), new Journal(), FrontStatus.NONE);
 	}
 
 	public Alter(String systemID, String alterID, String firstName, String lastName, int age,
 					List<String> roles, List<String> pronouns, String extraData, Map<String, String> images,
 					Color color, Map<String, String> extraFields, boolean deleted, boolean archived,
-					List<FrontEntry> frontHistory, Journal journal) {
+					List<FrontEntry> frontHistory, Journal journal, FrontStatus status) {
 		setSystemID(systemID);
 		setAlterID(alterID);
 		setFirst(firstName);
@@ -52,10 +55,15 @@ public class Alter {
 		setFrontHistory(frontHistory);
 		this.journal = journal;
 		this.journal.setAlter(this);
+		this.status = status;
+	}
+	
+	public FrontStatus getStatus() {
+		return status;
 	}
 
-	public Map<String, String> toJson() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public void setStatus(FrontStatus status) {
+		this.status = status;
 	}
 	
 	public void addFrontTime(Date start, Date end) {

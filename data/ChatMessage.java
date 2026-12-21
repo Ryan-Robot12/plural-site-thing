@@ -4,6 +4,7 @@ import java.io.File;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import core.Alter;
 import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
 import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
 

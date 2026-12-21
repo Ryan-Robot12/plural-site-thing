@@ -3,9 +3,9 @@ package managers;
 import java.io.*;
 import java.util.*;
 
+import core.Alter;
 import edu.ncsu.csc316.dsa.graph.AdjacencyMapGraph;
 import edu.ncsu.csc316.dsa.graph.Graph;
-import data.Alter;
 import data.Relationship;
 
 public class RelationshipManager {
@@ -20,20 +20,36 @@ public class RelationshipManager {
 		vertices.put(alter, relationships.insertVertex(alter));
 	}
 
-	public void addRelationship(Alter alter1, Alter alter2, String type) {
-		relationships.insertEdge(vertices.get(alter1), vertices.get(alter2), new Relationship(type));
+	public boolean addRelationship(Alter alter1, Alter alter2, String type) {
+		Graph.Vertex<Alter> v1 = vertices.get(alter1);
+		Graph.Vertex<Alter> v2 = vertices.get(alter2);
+		if (v1 == null || v2 == null) {
+			return false;
+		}
+		relationships.insertEdge(v1, v2, new Relationship(type));
+		return true;
 	}
 
-	public void removeRelationship(Alter alter1, Alter alter2, Relationship which) {
-		Graph.Edge<Relationship> edge = relationships.getEdge(vertices.get(alter1), vertices.get(alter2));
+	public boolean removeRelationship(Alter alter1, Alter alter2, Relationship which) {
+		Graph.Vertex<Alter> v1 = vertices.get(alter1);
+		Graph.Vertex<Alter> v2 = vertices.get(alter2);
+		if (v1 == null || v2 == null) {
+			return false;
+		}
+		Graph.Edge<Relationship> edge = relationships.getEdge(v1, v2);
 		if (edge == null) {
-			return;
+			return false;
 		}
 		relationships.removeEdge(edge);
+		return true;
 	}
 	
 	public Iterable<Graph.Edge<Relationship>> getRelationships(Alter alter) {
-		return relationships.outgoingEdges(vertices.get(alter));
+		Graph.Vertex<Alter> v1 = vertices.get(alter);
+		if (v1 == null) {
+			return null;
+		}
+		return relationships.outgoingEdges(v1);
 	}
 
 	public Graph<Alter, Relationship> getAllRelationships() {

@@ -3,8 +3,8 @@ package io;
 import java.io.*;
 import java.util.*;
 
+import core.Alter;
 import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
-import data.Alter;
 
 public class IO {
 

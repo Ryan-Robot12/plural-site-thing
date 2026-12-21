@@ -1,10 +1,11 @@
-package data;
+package core;
 
 import java.io.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import data.ChatMessage;
 import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
 import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
 

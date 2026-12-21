@@ -1,7 +1,7 @@
 package managers;
 
+import core.Alter;
 import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
-import data.Alter;
 import io.IO;
 
 public class AlterManager {

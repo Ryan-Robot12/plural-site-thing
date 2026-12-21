@@ -2,9 +2,10 @@ package managers;
 
 import java.io.*;
 import java.util.*;
+
+import core.Alter;
+import core.Chat;
 import edu.ncsu.csc316.dsa.graph.Graph;
-import data.Alter;
-import data.Chat;
 
 public class ChatManager {
 

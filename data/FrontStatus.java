@@ -1,0 +1,9 @@
+package data;
+
+public enum FrontStatus {
+	CURRENTLY_FRONTING,
+	CURRENTLY_COFRONTING,
+	CURRENTLY_COCON,
+	CURRENTLY_PASSIVE,
+	NONE
+}

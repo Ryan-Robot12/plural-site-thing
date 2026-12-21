@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
-	<classpathentry excluding="pluralsite/heka/|pluralsite/util/" kind="src" path=""/>
-	<classpathentry kind="src" path="pluralsite/util"/>
+	<classpathentry excluding="pluralsite/heka/|pluralsite/util/|util/" kind="src" path=""/>
+	<classpathentry kind="src" path="util"/>
 	<classpathentry kind="lib" path="C:/Users/ratac/Documents/java-code/pluralsite/util/DataStructures.jar">
 		<attributes>
 			<attribute name="module" value="true"/>

@@ -3,7 +3,7 @@ package managers;
 import java.io.*;
 import java.util.*;
 
-import data.Alter;
+import core.Alter;
 
 public class GenderManager {
 
