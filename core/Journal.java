@@ -1,9 +1,9 @@
 package core;
 
-import java.io.*;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import data.Attachment;
 import data.JournalEntry;
 
 public class Journal {
@@ -28,8 +28,12 @@ public class Journal {
 	public void setAlter(Alter alter) {
 		this.alter = alter;
 	}
+	
+	public Alter getAlter() {
+		return this.alter;
+	}
 
-	public void makeEntry(String entry, LocalDateTime timestamp, List<String> attachments, boolean archived) {
+	public void makeEntry(String entry, LocalDateTime timestamp, List<Attachment> attachments, boolean archived) {
 		entries.addLast(new JournalEntry(this.alter, entry, timestamp, attachments, archived, nextEntryID++));
 	}
 	
@@ -37,7 +41,7 @@ public class Journal {
 		entries.addLast(new JournalEntry(this.alter, entry, nextEntryID++));
 	}
 	
-	public void makeEntry(String entry, List<String> attachments) {
+	public void makeEntry(String entry, List<Attachment> attachments) {
 		entries.addLast(new JournalEntry(this.alter, entry, attachments, nextEntryID++));
 	}
 

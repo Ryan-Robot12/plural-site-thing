@@ -1,39 +1,61 @@
 package managers;
 
-import java.io.*;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import core.Alter;
+import data.FrontEntry;
+import data.FrontStatus;
 
 public class FrontManager {
-
-	private Map<Alter, String> currentlyFronting;
-	private Map<Alter, String> currentlyCoFronting;
-	private Map<Alter, String> currentlyPassiveInfluenceMaybe;
-	private int newField;
-
-	public void addAlterToFront(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	private FrontHistoryManager historyManager;
+	private Map<Alter, FrontEntry> currentFrontStatus;
+	
+	public FrontManager() {
+		this(new FrontHistoryManager());
+	}
+	
+	public FrontManager(FrontHistoryManager historyManager) {
+		this(new HashMap<Alter, FrontEntry>(), historyManager);
+	}
+	
+	public FrontManager(Map<Alter, FrontEntry> currentFrontStatus, FrontHistoryManager historyManager) {
+		this.currentFrontStatus = currentFrontStatus;
+		this.historyManager = historyManager;
 	}
 
-	public void addAlterToCoFront(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public void addAlterToFront(Alter alter, FrontStatus status, String note) {
+		FrontEntry old = currentFrontStatus.put(alter, new FrontEntry(alter, status, note));
+		if (old != null) {
+			old.end = LocalDateTime.now();
+			historyManager.addEntry(old);
+		}
 	}
 
-	public void addAlterToPassiveInfluence(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	/**
+	 * Removes an alter from the map of front statuses
+	 * @param alter alter to remove
+	 * @return True if the alter was in the front map
+	 */
+	public boolean removeAlterFromFront(Alter alter) {
+		FrontEntry removed = currentFrontStatus.remove(alter);
+		if (removed == null) {
+			return false;
+		}
+		removed.end = LocalDateTime.now();
+		historyManager.addEntry(removed);
+		return true;
 	}
-
-	public void removeAlterFromFront(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	
+	public Map<Alter, FrontEntry> getCurrentFrontStatus() {
+		return currentFrontStatus;
 	}
-
-	public void removeAlterFromCoFront(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	
+	public Map<Alter, List<FrontEntry>> getFrontHistory() {
+		return historyManager.getFrontHistory();
 	}
-
-	public void removeAlterFromPassiveInfluence(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	
+	public List<FrontEntry> getFrontHistory(Alter alter) {
+		return historyManager.getFrontHistory(alter);
 	}
-
 }

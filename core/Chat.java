@@ -1,17 +1,11 @@
 package core;
 
-import java.io.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
 import data.ChatMessage;
-import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
-import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
 
 public class Chat {
-	public static int numChats;
-	
 	private Alter alter1;
 	private Alter alter2;
 	private List<ChatMessage> messages;
@@ -19,19 +13,32 @@ public class Chat {
 	private boolean deleted;
 	private int id;
 	private int currentSearchIndex = -1;
+	
+	// TODO: add support for multiple alters
 
 	// this path is for new chats
-	public Chat(Alter alter1, Alter alter2) {
-		this.alter1 = alter1;
-		this.alter2 = alter2;
-		this.messages = new ArrayList<ChatMessage>();
-		this.archived = false;
-		this.deleted = false;
-		this.id = Chat.numChats++;
+	/**
+	 * Creates a blank chat between two given alters
+	 * @param alter1 the first alter
+	 * @param alter2 the second alter
+	 */
+	public Chat(Alter alter1, Alter alter2, int id) {
+		this(alter1, alter2, new ArrayList<ChatMessage>(), false, id);
 	}
 
 	// old chats
-	public Chat(Alter alter1, Alter alter2, List<ChatMessage> initialMessages, boolean archived, boolean deleted, int id) {
+	/**
+	 * Creates a blank chat between two given alters
+	 * @param alter1 the first alter
+	 * @param alter2 the second alter
+	 * @param initialMessages a list of initial messages
+	 * @param archived if this chat was archived
+	 * @param id the ID of this chat
+	 */
+	public Chat(Alter alter1, Alter alter2, List<ChatMessage> initialMessages, boolean archived, int id) {
+		if (alter1.equals(alter2)) {
+			throw new IllegalArgumentException("Alter 1 cannot be the same as alter 2");
+		}
 		this.alter1 = alter1;
 		this.alter2 = alter2;
 		this.messages = new ArrayList<ChatMessage>();
@@ -39,12 +46,53 @@ public class Chat {
 			this.messages.addLast(message);
 		}
 		this.archived = archived;
-		this.deleted = deleted;
+		this.deleted = false;
 		this.id = id;
-		Chat.numChats++;
+	}
+	
+	public int getID() {
+		return this.id;
+	}
+	
+	public boolean isArchived() {
+		return this.archived;
+	}
+	
+	public boolean isDeleted() {
+		return this.deleted;
+	}
+	
+	public void archive() {
+		this.archived = true;
+	}
+	
+	public void unarchive() {
+		this.archived = false;
+	}
+	
+	public void markDeleted() {
+		this.deleted = true;
+	}
+	
+	public Alter getFirstAlter() {
+		return alter1;
+	}
+	
+	public Alter getSecondAlter() {
+		return alter2;
 	}
 
+	/**
+	 * Registers a message as sent from an alter, containing a list of attachments and a message
+	 * @param from the alter that sent it
+	 * @param message the message sent
+	 * @param attachmentPaths a list of attachments, if any
+	 * @throws IllegalArgumentException if the alter is not one of the two in this chat
+	 */
 	public void sendMessage(Alter from, String message, List<String> attachmentPaths) {
+		if (!(from.equals(alter2)) && !(from.equals(alter1))) {
+			throw new IllegalArgumentException("Alter must be one of the two alters in this chat!");
+		}
 		ChatMessage newMessage = new ChatMessage(from, LocalDateTime.now(), messages.size(), message, attachmentPaths);
 		messages.addLast(newMessage);
 	}
@@ -70,7 +118,7 @@ public class Chat {
 		if (id < 0 || id >= messages.size()) {
 			return null;
 		}
-		return messages.subList(id, 0);
+		return messages.subList(id, messages.size());
 	}
 
 	public List<ChatMessage> getMessagesBefore(LocalDateTime before) {
@@ -160,9 +208,7 @@ public class Chat {
 	// search first 10, or none
 	public List<ChatMessage> getMessages(Alter sender) {
 		if (messages.isEmpty()) {
-			// TODO: this is inconsistent with other code
-			// null or empty be consistent
-			return new ArrayList<ChatMessage>();
+			return null;
 		}
 		this.currentSearchIndex = 0;
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
@@ -181,9 +227,7 @@ public class Chat {
 	// search first 10, or none
 	public List<ChatMessage> getMessages(Alter sender, boolean hasSeenFirstPage) {
 		if (messages.isEmpty()) {
-			// TODO: this is inconsistent with other code
-			// null or empty be consistent
-			return new ArrayList<ChatMessage>();
+			return null;
 		}
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
 		for (ChatMessage message : messages.subList(this.currentSearchIndex, messages.size())) {
@@ -200,9 +244,7 @@ public class Chat {
 
 	public List<ChatMessage> search(String content) {
 		if (messages.isEmpty()) {
-			// TODO: this is inconsistent with other code
-			// null or empty be consistent
-			return new ArrayList<ChatMessage>();
+			return null;
 		}
 		this.currentSearchIndex = 0;
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
@@ -220,9 +262,7 @@ public class Chat {
 
 	public List<ChatMessage> search(String content, boolean hasSeenFirstPage) {
 		if (messages.isEmpty()) {
-			// TODO: this is inconsistent with other code
-			// null or empty be consistent
-			return new ArrayList<ChatMessage>();
+			return null;
 		}
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
 		for (ChatMessage message : messages.subList(currentSearchIndex, messages.size())) {
@@ -235,5 +275,13 @@ public class Chat {
 			this.currentSearchIndex++;
 		}
 		return matches;
+	}
+	
+	@Override
+	public boolean equals(Object o) {
+		if (!(o instanceof Chat)) {
+			return false;
+		}
+		return ((Chat)o).getID() == this.getID();
 	}
 }

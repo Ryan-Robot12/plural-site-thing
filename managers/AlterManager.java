@@ -1,11 +1,13 @@
 package managers;
 
+import java.util.Map;
+import java.util.HashMap;
+
 import core.Alter;
-import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
 import io.IO;
 
 public class AlterManager {
-	private SeparateChainingHashMap<String, SeparateChainingHashMap<String, Alter>> systems;
+	private HashMap<String, HashMap<String, Alter>> systems;
 	private String filepath;
 
 	public AlterManager(String filepath) {
@@ -29,9 +31,9 @@ public class AlterManager {
 	}
 
 	public boolean addAlter(Alter alter, boolean isnew) {
-		SeparateChainingHashMap<String, Alter> system = systems.get(alter.getSystemid());
+		HashMap<String, Alter> system = systems.get(alter.getSystemid());
 		if (system == null) {
-			SeparateChainingHashMap<String, Alter> tmp = new SeparateChainingHashMap<String, Alter>();
+			HashMap<String, Alter> tmp = new HashMap<String, Alter>();
 			tmp.put(alter.getAlterid(), alter);
 			systems.put(alter.getSystemid(), tmp);
 		} else {
@@ -44,9 +46,9 @@ public class AlterManager {
 	}
 
 	public boolean addAlter(Alter alter) {
-		SeparateChainingHashMap<String, Alter> system = systems.get(alter.getSystemid());
+		HashMap<String, Alter> system = systems.get(alter.getSystemid());
 		if (system == null) {
-			SeparateChainingHashMap<String, Alter> tmp = new SeparateChainingHashMap<String, Alter>();
+			HashMap<String, Alter> tmp = new HashMap<String, Alter>();
 			tmp.put(alter.getAlterid(), alter);
 			systems.put(alter.getSystemid(), tmp);
 		} else {
@@ -56,7 +58,7 @@ public class AlterManager {
 	}
 
 	public boolean removeAlter(String systemid, String alterid) {
-		SeparateChainingHashMap<String, Alter> system = systems.get(systemid);
+		HashMap<String, Alter> system = systems.get(systemid);
 		if (system == null) {
 			return false;
 		}
@@ -65,7 +67,7 @@ public class AlterManager {
 	}
 
 	public Alter findAlterById(String systemid, String alterid) {
-		SeparateChainingHashMap<String, Alter> system = systems.get(systemid);
+		HashMap<String, Alter> system = systems.get(systemid);
 		if (system == null) {
 			return null;
 		}

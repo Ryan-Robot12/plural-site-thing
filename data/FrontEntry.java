@@ -1,25 +1,58 @@
 package data;
 
-import java.io.*;
 import java.time.LocalDateTime;
-import java.util.*;
 
 import core.Alter;
 
+/**
+ * Helper class for managing front entries and history tracking
+ */
 public class FrontEntry {
-
-	private LocalDateTime start;
-	private LocalDateTime end;
-	private Alter alter;
-	private String note;
-	private FrontStatus type;
-
-	public FrontEntry(Alter alter, Date start, Date end, String note) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	/**
+	 * What time (server time) the alter started fronting
+	 */
+	public LocalDateTime start;
+	/**
+	 * What time (server time) the alter left front
+	 */
+	public LocalDateTime end;
+	/**
+	 * Who it was
+	 */
+	public Alter alter;
+	/**
+	 * Any notes (e.g. feeling, trigger, etc)
+	 */
+	public String note;
+	/**
+	 * Type (front, co-front, co-con, passive influence)
+	 */
+	public FrontStatus type;
+	
+	/**
+	 * Creates a new FrontEntry
+	 * @param alter the alter at front
+	 * @param type the type (front, co-front, co-con, passive influence)
+	 * @param note any notes the user had
+	 */
+	public FrontEntry(Alter alter, FrontStatus type, String note) {
+		this(alter, type, note, LocalDateTime.now(), null);
 	}
 
-	public void doGettersAndSetters() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
+	/**
 
+	 * Creates a new FrontEntry
+	 * @param alter the alter at front
+	 * @param type the type (front, co-front, co-con, passive influence)
+	 * @param note any notes the user had
+	 * @param start when (server time) the alter started fronting
+	 * @param end when (server time) the alter left front
+	 */
+	public FrontEntry(Alter alter, FrontStatus type, String note, LocalDateTime start, LocalDateTime end) {
+		this.start = start;
+		this.end = end;
+		this.alter = alter;
+		this.note = note;
+		this.type = type;
+	}
 }

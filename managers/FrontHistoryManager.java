@@ -8,57 +8,23 @@ import data.FrontEntry;
 
 public class FrontHistoryManager {
 
-	private Map<Alter, FrontEntry> frontHistory;
-	private Map<Alter, FrontEntry> coFrontHistory;
-	private Map<Alter, FrontEntry> coConciousHistory;
-	private Map<Alter, FrontEntry> passiveInfluenceHistory;
+	private Map<Alter, List<FrontEntry>> frontHistory;
 
-	public void addAlterToFront(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	public void addEntry(FrontEntry entry) {
+		List<FrontEntry> alterEntries = frontHistory.get(entry.alter);
+		if (alterEntries == null) {
+			alterEntries = new ArrayList<FrontEntry>();
+			frontHistory.put(entry.alter, alterEntries);
+			alterEntries = frontHistory.get(entry.alter);
+		}
+		alterEntries.addLast(entry);
 	}
-
-	public void addAlterToCoFront(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public void addAlterToPassiveInfluence(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public void removeAlterFromFront(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public void removeAlterFromCoFront(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public void removeAlterFromPassiveInfluence(Alter alter, String message) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public Map<Alter, FrontEntry> getFrontHistory() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	
+	public Map<Alter, List<FrontEntry>> getFrontHistory() {
+		return frontHistory;
 	}
 
 	public List<FrontEntry> getFrontHistory(Alter alter) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+		return frontHistory.get(alter);
 	}
-
-	public Map<Alter, FrontEntry> getCoFrontHistory() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public List<FrontEntry> getCoFrontHistory(Alter alter) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public Map<Alter, FrontEntry> getPassiveInfluenceHistory() {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
-	public List<FrontEntry> getPassiveInfluenceHistory(Alter alter) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
-	}
-
 }

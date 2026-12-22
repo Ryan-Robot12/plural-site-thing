@@ -1,17 +1,31 @@
 package core;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-import data.FrontEntry;
-import data.FrontStatus;
-import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
-import edu.ncsu.csc316.dsa.map.Map;
+import data.JournalEntry;
+import data.Attachment;
 
 import java.awt.Color;
-import java.time.LocalDateTime;
 
+/**
+ * Class to represent an alter and all relevant data, including:
+ * system ID
+ * alter ID
+ * first & last name
+ * age
+ * roles
+ * pronouns
+ * if deleted
+ * if archived
+ * the alter's journal
+ * color (for profile stuff, e.g. red)
+ * a map of images (e.g. {pfp: /path/to/pfp.png, banner: path/to/banner.jpg})
+ * a note to be displayed on the alter's profile
+ * a map of extra fields (e.g. {trigger: oreos, likes: oreos})
+ */
 public class Alter {
 	private String systemID;
 	private String alterID;
@@ -20,25 +34,44 @@ public class Alter {
 	private int age;
 	private List<String> roles;
 	private List<String> pronouns;
-	private String extraData;
+	private String note;
 	private Map<String, String> images;
 	private Color color;
 	private Map<String, String> extraFields;
 	private boolean deleted;
 	private boolean archived;
-	private List<FrontEntry> frontHistory;
 	private Journal journal;
-	private FrontStatus status = FrontStatus.NONE;
 
+	/**
+	 * Creates a new blank alter with the given system ID and alter ID
+	 * @param systemID the ID of the system this alter is a part of
+	 * @param alterID the ID of this alter within that system
+	 */
 	public Alter(String systemID, String alterID) {
-		this(systemID, alterID, "", "", 0, new ArrayList<String>(), new ArrayList<String>(), "", new SeparateChainingHashMap<String, String>(),
-				new Color(0, 0, 0), new SeparateChainingHashMap<String, String>(), false, false, new ArrayList<FrontEntry>(), new Journal(), FrontStatus.NONE);
+		this(systemID, alterID, "", "", 0, new ArrayList<String>(), new ArrayList<String>(), "", new HashMap<String, String>(),
+				new Color(0, 0, 0), new HashMap<String, String>(), false, false, new Journal());
 	}
 
+	/**
+	 * Creates a new blank alter with the given system ID and alter ID
+	 * @param systemID the ID of the system this alter is a part of
+	 * @param alterID the ID of this alter within that system
+	 * @param firstName the alter's first name
+	 * @param lastName the alter's last name
+	 * @param age the alter's age
+	 * @param roles the alter's roles
+	 * @param pronouns the alter's pronouns
+	 * @param note a note to be displayed on the alter's page
+	 * @param images a map of type:path for the alter's images
+	 * @param color the color displayed on the alter's profile
+	 * @param extraFields any extra fields to display on the alter's profile
+	 * @param deleted if this alter has been marked as deleted, but not yet deleted
+	 * @param archived if this alter has been marked as archived
+	 * @param journal this alter's journal
+	 */
 	public Alter(String systemID, String alterID, String firstName, String lastName, int age,
-					List<String> roles, List<String> pronouns, String extraData, Map<String, String> images,
-					Color color, Map<String, String> extraFields, boolean deleted, boolean archived,
-					List<FrontEntry> frontHistory, Journal journal, FrontStatus status) {
+					List<String> roles, List<String> pronouns, String note, Map<String, String> images,
+					Color color, Map<String, String> extraFields, boolean deleted, boolean archived, Journal journal) {
 		setSystemID(systemID);
 		setAlterID(alterID);
 		setFirst(firstName);
@@ -46,32 +79,39 @@ public class Alter {
 		setAge(age);
 		setRoles(roles);
 		setPronouns(pronouns);
-		setExtraData(extraData);
+		setNote(note);
 		setImages(images);
 		setColor(color);
-		setExtraFields(extraFields);
+		this.extraFields = extraFields;
 		setDeleted(deleted);
 		setArchived(archived);
-		setFrontHistory(frontHistory);
 		this.journal = journal;
 		this.journal.setAlter(this);
-		this.status = status;
 	}
 	
-	public FrontStatus getStatus() {
-		return status;
-	}
-
-	public void setStatus(FrontStatus status) {
-		this.status = status;
+	/**
+	 * Makes a new entry in this alter's journal
+	 * @param entry the user's entry
+	 */
+	public void addJournalEntry(String entry) {
+		journal.makeEntry(entry);
 	}
 	
-	public void addFrontTime(Date start, Date end) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	/**
+	 * Makes a new entry in this alter's journal
+	 * @param entry the user's entry
+	 * @param attachments a list of attachments in this entry
+	 */
+	public void makeEntry(String entry, List<Attachment> attachments) {
+		journal.makeEntry(entry, attachments);
 	}
-
-	public boolean removeFrontHistoryEntry(Date startDate) {
-		throw new UnsupportedOperationException("The method is not implemented yet.");
+	
+	public List<JournalEntry> getJournalEntries() {
+		return journal.getAllEntries();
+	}
+	
+	public boolean deleteJournalEntry(JournalEntry entry) {
+		return journal.deleteEntry(entry);
 	}
 	
 	public String getSystemid() {
@@ -130,12 +170,12 @@ public class Alter {
 		this.pronouns = pronouns;
 	}
 
-	public String getExtraData() {
-		return extraData;
+	public String getNote() {
+		return note;
 	}
 
-	public void setExtraData(String extraData) {
-		this.extraData = extraData;
+	public void setNote(String note) {
+		this.note = note;
 	}
 
 	public Map<String, String> getImgpaths() {
@@ -157,9 +197,21 @@ public class Alter {
 	public Map<String, String> getExtraFields() {
 		return extraFields;
 	}
-
-	public void setExtraFields(Map<String, String> extraFields) {
-		this.extraFields = extraFields;
+	
+	public String addField(String field, String value) {
+		return extraFields.put(field, value);
+	}
+	
+	public String getField(String field) {
+		return extraFields.get(field);
+	}
+	
+	public String updateField(String field, String value) {
+		return extraFields.put(field, value);
+	}
+	
+	public void removeField(String field) {
+		extraFields.remove(field);
 	}
 
 	public boolean isDeleted() {
@@ -176,13 +228,5 @@ public class Alter {
 
 	public void setArchived(boolean archived) {
 		this.archived = archived;
-	}
-
-	public List<FrontEntry> getFrontHistory() {
-		return frontHistory;
-	}
-
-	public void setFrontHistory(List<FrontEntry> frontHistory) {
-		this.frontHistory = frontHistory;
 	}
 }
