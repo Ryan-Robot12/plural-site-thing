@@ -1,23 +1,37 @@
 package managers;
 
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
+
 import core.Alter;
-import edu.ncsu.csc316.dsa.map.Map;
-import edu.ncsu.csc316.dsa.map.hashing.SeparateChainingHashMap;
-import edu.ncsu.csc316.dsa.set.HashSet;
-import edu.ncsu.csc316.dsa.set.Set;
 
 public class RoleManager {
-
+	/**
+	 * Mapping of roles:alters with those roles
+	 */
 	private Map<String, Set<Alter>> rolesToAlters;
+	/**
+	 * Set of roles (uniqueness!)
+	 */
 	private Set<String> uniqueRoles;
-	
+
+	/**
+	 * Constructs a new, empty RoleManager
+	 */
 	public RoleManager() {
-		this(new SeparateChainingHashMap<String, Set<Alter>>(), new HashSet<String>());
+		this(new HashMap<String, Set<Alter>>());
 	}
 	
-	public RoleManager(Map<String, Set<Alter>> initialRoles, Set<String> uniqueRoles) {
+	/**
+	 * Constructs a new RoleManager with the given intial role mappings and unique roles
+	 * @param initialRoles initial roles
+	 * @param uniqueRoles
+	 */
+	public RoleManager(Map<String, Set<Alter>> initialRoles) {
 		this.rolesToAlters = initialRoles;
-		this.uniqueRoles = uniqueRoles;
+		this.uniqueRoles = initialRoles.keySet();
 	}
 	
 	public Map<String, Set<Alter>> getRolesMap() {

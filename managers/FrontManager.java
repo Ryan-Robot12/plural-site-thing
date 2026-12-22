@@ -7,23 +7,51 @@ import core.Alter;
 import data.FrontEntry;
 import data.FrontStatus;
 
+/**
+ * Helper class for managing front entries and front history
+ */
 public class FrontManager {
+	/**
+	 * Manager of front history, used when removing an alter from front to add a new entry
+	 */
 	private FrontHistoryManager historyManager;
+	/**
+	 * A map of alters:frontEntry to keep track of current front statuses
+	 */
 	private Map<Alter, FrontEntry> currentFrontStatus;
 	
+	/**
+	 * Creates a new FrontManager with an empty map
+	 */
 	public FrontManager() {
 		this(new FrontHistoryManager());
 	}
 	
+	/**
+	 * Creates a new FrontManager with a given history manager
+	 * @param historyManager history manager, maybe even preloaded with entries
+	 */
 	public FrontManager(FrontHistoryManager historyManager) {
 		this(new HashMap<Alter, FrontEntry>(), historyManager);
 	}
 	
+	/**
+	 * Creates a new FrontManager with a given history manager and current status
+	 * @param currentFrontStatus a Map of alters:frontEntries that represents the current front landscape
+	 * @param historyManager history manager, maybe even preloaded with entries
+	 */
 	public FrontManager(Map<Alter, FrontEntry> currentFrontStatus, FrontHistoryManager historyManager) {
 		this.currentFrontStatus = currentFrontStatus;
 		this.historyManager = historyManager;
 	}
 
+	/**
+	 * Adds an alter to the current front map. Additionally, if they were already in the map, removes the entry
+	 * that was already present, ends it, and adds it into the FrontHistoryManager entries
+	 * @param alter alter to add
+	 * @param status front status (fronting, cofronting, co-con, passive influence)
+	 * @param note any notes the user had
+	 */
 	public void addAlterToFront(Alter alter, FrontStatus status, String note) {
 		FrontEntry old = currentFrontStatus.put(alter, new FrontEntry(alter, status, note));
 		if (old != null) {
@@ -47,14 +75,27 @@ public class FrontManager {
 		return true;
 	}
 	
+	/**
+	 * Gets a list of the current front landscape
+	 * @return a Map of alters:front statuses
+	 */
 	public Map<Alter, FrontEntry> getCurrentFrontStatus() {
 		return currentFrontStatus;
 	}
 	
+	/**
+	 * Gets all entries in the FrontHistoryManager database
+	 * @return a Map of alter:list<FrontEntry>
+	 */
 	public Map<Alter, List<FrontEntry>> getFrontHistory() {
 		return historyManager.getFrontHistory();
 	}
 	
+	/**
+	 * Gets the front history for a specific alter
+	 * @param alter alter to get history for
+	 * @return null if they have no entries, otherwise List<FrontEntry>
+	 */
 	public List<FrontEntry> getFrontHistory(Alter alter) {
 		return historyManager.getFrontHistory(alter);
 	}
