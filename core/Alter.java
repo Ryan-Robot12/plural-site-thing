@@ -229,4 +229,13 @@ public class Alter {
 	public void setArchived(boolean archived) {
 		this.archived = archived;
 	}
+	
+	@Override
+	public boolean equals(Object o) {
+		if (!(o instanceof Alter) || o == null) {
+			return false;
+		}
+		Alter other = (Alter)o;
+		return other.getSystemid().equals(this.getSystemid()) && other.getAlterid().equals(this.getAlterid());
+	}
 }
