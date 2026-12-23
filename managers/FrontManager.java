@@ -88,7 +88,7 @@ public class FrontManager {
 	 * @return a Map of alter:list<FrontEntry>
 	 */
 	public Map<Alter, List<FrontEntry>> getFrontHistory() {
-		return historyManager.getFrontHistory();
+		return historyManager.getAllFrontHistory();
 	}
 	
 	/**

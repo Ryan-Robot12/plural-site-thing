@@ -12,10 +12,6 @@ public class RoleManager {
 	 * Mapping of roles:alters with those roles
 	 */
 	private Map<String, Set<Alter>> rolesToAlters;
-	/**
-	 * Set of roles (uniqueness!)
-	 */
-	private Set<String> uniqueRoles;
 
 	/**
 	 * Constructs a new, empty RoleManager
@@ -31,59 +27,78 @@ public class RoleManager {
 	 */
 	public RoleManager(Map<String, Set<Alter>> initialRoles) {
 		this.rolesToAlters = initialRoles;
-		this.uniqueRoles = initialRoles.keySet();
 	}
 	
+	/**
+	 * Returns the Map of roleName:Set<Alter>
+	 * @return Map<String, Set<Alter>> of roles
+	 */
 	public Map<String, Set<Alter>> getRolesMap() {
 		return rolesToAlters;
 	}
 	
+	/**
+	 * Gets the unique roles
+	 * @return a Set of role names
+	 */
 	public Set<String> getUniqueRoles() {
-		return uniqueRoles;
+		return rolesToAlters.keySet();
 	}
 
+	/**
+	 * Adds a new role
+	 * @param role role name
+	 * @return false if the role already exists, true if adding the new role is successful
+	 */
 	public boolean addRole(String role) {
-		if (uniqueRoles.contains(role)) {
+		if (rolesToAlters.get(role) != null) {
 			return false;
 		}
-		uniqueRoles.add(role);
 		rolesToAlters.put(role, new HashSet<Alter>());
-		// TODO: IO
+		// TODO: IO lol
 		return true;
 	}
 
+	/**
+	 * Removes a role from the map
+	 * @param role role to remove
+	 * @return true if the role existed, false if not
+	 */
 	public boolean removeRole(String role) {
-		if (!uniqueRoles.contains(role)) {
+		if (rolesToAlters.get(role) == null) {
 			return false;
 		}
-		uniqueRoles.remove(role);
 		rolesToAlters.remove(role);
 		return true;
 	}
 
+	/**
+	 * Adds an alter to a given role, creating the role if necessary
+	 * @param alter the alter to add
+	 * @param role the role to add the alter to
+	 * @return true if the alter was already in that role
+	 */
 	public boolean addAlterToRole(Alter alter, String role) {
-		if (uniqueRoles.contains(role)) {
-			return false;
-		}
 		Set<Alter> altersInRole = rolesToAlters.get(role);
 		if (altersInRole == null) {
 			rolesToAlters.put(role, new HashSet<Alter>());
 			altersInRole = rolesToAlters.get(role);
 		}
-		altersInRole.add(alter);
-		return true;
+		return altersInRole.add(alter);
 	}
 
+	/**
+	 * Removes an alter from the given role, creating the role if necessary
+	 * @param alter the alter to remove
+	 * @param role the role to remove the alter from
+	 * @return true if the alter had that role
+	 */
 	public boolean removeAlterFromRole(Alter alter, String role) {
-		if (uniqueRoles.contains(role)) {
-			return false;
-		}
 		Set<Alter> altersInRole = rolesToAlters.get(role);
 		if (altersInRole == null) {
 			rolesToAlters.put(role, new HashSet<Alter>());
 			altersInRole = rolesToAlters.get(role);
 		}
-		altersInRole.remove(alter);
-		return true;
+		return altersInRole.remove(alter);
 	}
 }

@@ -1,15 +1,38 @@
 package managers;
 
-import java.io.*;
 import java.util.*;
 
 import core.Alter;
 import data.FrontEntry;
 
+/**
+ * Class for managing front history
+ */
 public class FrontHistoryManager {
-
+	/**
+	 * Map of alters to a list of their front entries
+	 */
 	private Map<Alter, List<FrontEntry>> frontHistory;
+	
+	/**
+	 * Constructs a new front history manager with a blank map of entries
+	 */
+	public FrontHistoryManager() {
+		this(new HashMap<Alter, List<FrontEntry>>());
+	}
+	
+	/**
+	 * Constructs a new front history manager with an initial map of entries
+	 * @param initialEntries initial map of alter:list of front entries
+	 */
+	public FrontHistoryManager(Map<Alter, List<FrontEntry>> initialEntries) {
+		this.frontHistory = initialEntries;
+	}
 
+	/**
+	 * Adds an entry to the given alter's history
+	 * @param entry entry to add
+	 */
 	public void addEntry(FrontEntry entry) {
 		List<FrontEntry> alterEntries = frontHistory.get(entry.alter);
 		if (alterEntries == null) {
@@ -20,10 +43,19 @@ public class FrontHistoryManager {
 		alterEntries.addLast(entry);
 	}
 	
-	public Map<Alter, List<FrontEntry>> getFrontHistory() {
+	/**
+	 * Gets and returns all front history entries
+	 * @return a Map of alter:list of front entries
+	 */
+	public Map<Alter, List<FrontEntry>> getAllFrontHistory() {
 		return frontHistory;
 	}
 
+	/**
+	 * Gets the front history for a specific alter
+	 * @param alter alter to get history for
+	 * @return List<FrontEntry> if the alter is in the map, otherwise null
+	 */
 	public List<FrontEntry> getFrontHistory(Alter alter) {
 		return frontHistory.get(alter);
 	}

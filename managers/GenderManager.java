@@ -9,16 +9,16 @@ import java.util.HashMap;
 import core.Alter;
 
 /**
- * Class for managing which alters are a part of which groups, and which
+ * Class for managing which alters are a part of which genders
  */
 public class GenderManager {
 	/**
-	 * Mapping of group:list of alters in that group
+	 * Mapping of gender:list of alters with that gender
 	 */
 	private Map<String, List<Alter>> genders;
 
 	/**
-	 * Creates a new GenderManager with no groups
+	 * Creates a new GenderManager with no initial genders
 	 */
 	public GenderManager() {
 		this(new HashMap<String, List<Alter>>());
@@ -33,8 +33,8 @@ public class GenderManager {
 	}
 
 	/**
-	 * Creates a new group with the given gender
-	 * @param gender gender of the new group
+	 * Creates a new gender with the given name
+	 * @param gender name of the new gender
 	 * @return false if the gender already exists in the map, true if successful
 	 */
 	public boolean createGender(String gender) {
@@ -48,7 +48,7 @@ public class GenderManager {
 	/**
 	 * Checks if the given gender does not exist in the map yet
 	 * @param gender gender to check
-	 * @return true if the group is available, false if not
+	 * @return true if the gender name is available, false if not
 	 */
 	public boolean checkGender(String gender) {
 		return genders.get(gender) == null;

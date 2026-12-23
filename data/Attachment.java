@@ -44,23 +44,51 @@ public class Attachment implements Comparable<Attachment> {
 	 */
 	public boolean fileExists() {
 		File file = new File(this.filepath);
-		return file.exists() && file.isFile();
+		this.deleted = !(file.exists() && file.isFile());
+		return !this.deleted;
 	}
 	
+	/**
+	 * Gets the filepath of this image
+	 * @return the path to the relevant file
+	 */
 	public String getFilepath() {
 		return filepath;
 	}
 
+	/**
+	 * Gets the ID of this attachment
+	 * @return ID of this attachment
+	 */
 	public int getId() {
 		return id;
 	}
 	
-	public void delete() {
+	/**
+	 * Marks this attachment as deleted and attempts to delete the linked file on disk.
+	 * Catches a SecurityException if it happens.
+	 * @return true if successful (file doesnt exist or was deleted successfully), false if not or SecurityException is thrown
+	 */
+	public boolean delete() {
 		this.deleted = true;
+		if (!fileExists()) {
+			return true;
+		}
+		File toDelete = new File(this.filepath);
+		try {
+			return toDelete.delete();
+		} catch (SecurityException err) {
+			this.deleted = false;
+			return false;
+		}
 	}
 	
+	/**
+	 * Checks if this attachment has been deleted
+	 * @return True the linked file has been deleted OR this attachment has been marked as deleted
+	 */
 	public boolean isDeleted() {
-		return this.deleted;
+		return this.deleted || !this.fileExists();
 	}
 	
 	@Override

@@ -9,7 +9,7 @@ import java.util.HashMap;
 import core.Alter;
 
 /**
- * Class for managing which alters are a part of which groups, and which
+ * Class for managing which alters are a part of which groups
  */
 public class GroupManager {
 	/**
