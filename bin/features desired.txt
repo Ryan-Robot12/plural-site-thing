@@ -1,6 +1,0 @@
-- Statistics are hugely valuable, such as total times fronted, total fronting hours/time, Individual versions of the prior 2 statistics, a way to visually see who fronted day to day, the ability to change what type of front (Front, Co-Front, Co-Conscious, Passive Influence)
-- Archiving alters is incredibly valuable. We dont want to see alters who are gone everytime we open the app, so being able to archive them, still visible if you want to look for them, not deleted, is very helpful
-- Notes: Being able to make notes is very helpful, like we've used it to remind ourselves of who has voting power and how much, etc
-- Being able to search by role is incredibly helpful for being able to quickly see the list of options
-- Polls can be relatively useful for certain decisions though not the most necessary for us. But it is nice, alongside being able to make them custom
-- Chat systems are apperently very useful for some systems, but we dont really use them which is why it's at the bottom
