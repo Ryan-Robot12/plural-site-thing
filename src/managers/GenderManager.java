@@ -112,7 +112,7 @@ public class GenderManager {
 		return genders.get(gender);
 	}
 	
-	public boolean genderExists(String gender) {
-		return genders.get(gender) != null;
+	public boolean genderExists(String group) {
+		return genders.get(group) != null;
 	}
 }

@@ -1,4 +1,4 @@
-package test.core;
+package core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -7,10 +7,6 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import core.Alter;
-import core.Chat;
-import core.Journal;
-import data.ChatMessage;
 import data.JournalEntry;
 
 class JournalTest {

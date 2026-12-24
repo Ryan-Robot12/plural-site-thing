@@ -1,4 +1,4 @@
-package test.core;
+package core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -11,7 +11,6 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 import core.Alter;
-import core.Chat;
 import data.ChatMessage;
 
 class ChatTest {
@@ -25,6 +24,7 @@ class ChatTest {
 		assertEquals(null, chat.getMessagesBefore(t0, 0));
 		assertEquals(null, chat.getMessagesBefore(t0, -5));
 		
+		wait(50);
 		chat.sendMessage(alter1, "first", null);
 		wait(100);
 		LocalDateTime t1 = LocalDateTime.now();
@@ -36,6 +36,7 @@ class ChatTest {
 		wait(100);
 		
 		LocalDateTime t3 = LocalDateTime.now();
+		wait(50);
 		int id3 = chat.sendMessage(alter1, "third", null);
 		wait(100);
 		

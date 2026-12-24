@@ -1,4 +1,4 @@
-package test.managers;
+package managers;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -8,7 +8,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import core.Alter;
-import managers.RoleManager;
 
 class RoleManagerTest {
 
