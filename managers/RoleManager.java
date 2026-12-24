@@ -23,7 +23,6 @@ public class RoleManager {
 	/**
 	 * Constructs a new RoleManager with the given intial role mappings and unique roles
 	 * @param initialRoles initial roles
-	 * @param uniqueRoles
 	 */
 	public RoleManager(Map<String, Set<Alter>> initialRoles) {
 		this.rolesToAlters = initialRoles;
@@ -96,9 +95,24 @@ public class RoleManager {
 	public boolean removeAlterFromRole(Alter alter, String role) {
 		Set<Alter> altersInRole = rolesToAlters.get(role);
 		if (altersInRole == null) {
-			rolesToAlters.put(role, new HashSet<Alter>());
-			altersInRole = rolesToAlters.get(role);
+			return false;
 		}
 		return altersInRole.remove(alter);
+	}
+	
+	public boolean isAlterInRole(Alter alter, String role) {
+		Set<Alter> altersInRole = rolesToAlters.get(role);
+		if (altersInRole == null) {
+			return false;
+		}
+		return altersInRole.contains(alter);
+	}
+	
+	public Set<Alter> getAltersInRole(String role) {
+		return rolesToAlters.get(role);
+	}
+	
+	public boolean roleExists(String role) {
+		return rolesToAlters.get(role) != null;
 	}
 }

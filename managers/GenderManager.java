@@ -1,111 +1,118 @@
 package managers;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
 
 import core.Alter;
 
-/**
- * Class for managing which alters are a part of which genders
- */
 public class GenderManager {
 	/**
-	 * Mapping of gender:list of alters with that gender
+	 * Mapping of gender:alters with that gender
 	 */
-	private Map<String, List<Alter>> genders;
+	private Map<String, Set<Alter>> genders;
 
 	/**
-	 * Creates a new GenderManager with no initial genders
+	 * Constructs a new, empty GenderManager
 	 */
 	public GenderManager() {
-		this(new HashMap<String, List<Alter>>());
+		this(new HashMap<String, Set<Alter>>());
 	}
 	
 	/**
-	 * Creates a new GenderManager with a mapping of initial gender:alters
-	 * @param initialGenders Map of [genderName, List[AltersWithThatGender]]
+	 * Constructs a new GenderManager with the given intial group mappings
+	 * @param initialGenders initial genders
 	 */
-	public GenderManager(Map<String, List<Alter>> initialGenders) {
+	public GenderManager(Map<String, Set<Alter>> initialGenders) {
 		this.genders = initialGenders;
+	}
+	
+	/**
+	 * Returns the Map of genderName:Set[Alter]
+	 * @return Map[String, Set[Alter]] of genders
+	 */
+	public Map<String, Set<Alter>> getGendersMap() {
+		return genders;
+	}
+	
+	/**
+	 * Gets the unique genders
+	 * @return a Set of gender names
+	 */
+	public Set<String> getUniqueGenders() {
+		return genders.keySet();
 	}
 
 	/**
-	 * Creates a new gender with the given name
-	 * @param gender name of the new gender
-	 * @return false if the gender already exists in the map, true if successful
+	 * Adds a new group
+	 * @param gender gender name
+	 * @return false if the gender already exists, true if adding the new gender is successful
 	 */
 	public boolean createGender(String gender) {
 		if (genders.get(gender) != null) {
 			return false;
 		}
-		genders.put(gender, new ArrayList<Alter>());
+		genders.put(gender, new HashSet<Alter>());
+		// TODO: IO lol
 		return true;
+	}
+
+	/**
+	 * Removes a group from the map
+	 * @param gender gender to remove
+	 * @return true if the gender existed, false if not
+	 */
+	public boolean removeGender(String gender) {
+		if (genders.get(gender) == null) {
+			return false;
+		}
+		genders.remove(gender);
+		return true;
+	}
+
+	/**
+	 * Adds an alter to a given gender, creating the gender if necessary
+	 * @param alter the alter to add
+	 * @param gender the gender to add the alter to
+	 * @return true if the alter was already in that gender
+	 */
+	public boolean addAlterToGender(Alter alter, String gender) {
+		Set<Alter> altersWithGender = genders.get(gender);
+		if (altersWithGender == null) {
+			genders.put(gender, new HashSet<Alter>());
+			altersWithGender = genders.get(gender);
+		}
+		return altersWithGender.add(alter);
+	}
+
+	/**
+	 * Removes an alter from the given gender
+	 * @param alter the alter to remove
+	 * @param gender the gender to remove the alter from
+	 * @return true if the alter had that gender
+	 */
+	public boolean removeAlterFromGender(Alter alter, String gender) {
+		Set<Alter> altersWithGender = genders.get(gender);
+		if (altersWithGender == null) {
+			return false;
+		}
+		return altersWithGender.remove(alter);
 	}
 	
-	/**
-	 * Checks if the given gender does not exist in the map yet
-	 * @param gender gender to check
-	 * @return true if the gender name is available, false if not
-	 */
-	public boolean checkGender(String gender) {
-		return genders.get(gender) == null;
-	}
-
-	/**
-	 * Removes a gender with the given name
-	 * @param name name of the gender to remove
-	 * @return null if there was no gender with that name, otherwise a List of Alter(s) with that gender
-	 */
-	public List<Alter> removeGender(String name) {
-		return genders.remove(name);
-	}
-
-	/**
-	 * Adds an alter to the given gender
-	 * @param gender name of the gender
-	 * @param alter alter to add
-	 * @return false if gender does not exist in the map, true if successful
-	 */
-	public boolean addAlterToGender(String gender, Alter alter) {
-		if (genders.get(gender) == null) {
+	public boolean isAlterInGender(Alter alter, String gender) {
+		Set<Alter> altersWithGender = genders.get(gender);
+		if (altersWithGender == null) {
 			return false;
 		}
-		List<Alter> genderGroup = genders.get(gender);
-		genderGroup.addLast(alter);
-		return true;
+		return altersWithGender.contains(alter);
 	}
-
-	/**
-	 * Removes an alter to the given gender
-	 * @param gender name of the gender
-	 * @param alter alter to remove
-	 * @return false if gender does not exist, true if the gender does exist and the alter was in it
-	 */
-	public boolean removeAlterFromGender(String gender, Alter alter) {
-		if (genders.get(gender) == null) {
-			return false;
-		}
-		List<Alter> group = genders.get(gender);
-		return group.remove(alter);
-	}
-
-	/**
-	 * Gets the set of gender names
-	 * @return a Set of gender names
-	 */
-	public Set<String> getGroupNames() {
-		return genders.keySet();
-	}
-
-	/**
-	 * Gets all alters in a given gender 
-	 * @param gender name of the gender to get
-	 * @return null if the gender does not exist, otherwise List<Alter> of alters with that gender
-	 */
-	public List<Alter> getAltersInGender(String gender) {
+	
+	public Set<Alter> getAltersInGender(String gender) {
 		return genders.get(gender);
+	}
+	
+	public boolean genderExists(String gender) {
+		return genders.get(gender) != null;
 	}
 }

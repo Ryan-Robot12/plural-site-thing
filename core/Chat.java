@@ -251,7 +251,7 @@ public class Chat {
 		// cursor as we navigate through the tree
 		Position<Entry<TimeButComparable, ChatMessage>> cursor = messageTimes.lookUp(messageTimes.root(), new TimeButComparable(after));
 		// if the cursor is NOT a sentinel, AND the message the cursor points to is after the requested timestamp
-		if (cursor.getElement() != null && cursor.getElement().getValue().getTimestamp().isAfter(after)) {
+		if (cursor.getElement() != null && !cursor.getElement().getValue().getTimestamp().isBefore(after)) {
 			// add the message
 			matches.addLast(cursor.getElement().getValue());
 		}
@@ -296,7 +296,7 @@ public class Chat {
 		// cursor as we navigate through the tree
 		Position<Entry<TimeButComparable, ChatMessage>> cursor = messageTimes.lookUp(messageTimes.root(), new TimeButComparable(before));
 		// if the cursor is NOT a sentinel, AND the message the cursor points to is before the requested timestamp
-		if (cursor.getElement() != null && cursor.getElement().getValue().getTimestamp().isBefore(before)) {
+		if (cursor.getElement() != null && !cursor.getElement().getValue().getTimestamp().isAfter(before)) {
 			// add the message
 			matches.addLast(cursor.getElement().getValue());
 		}

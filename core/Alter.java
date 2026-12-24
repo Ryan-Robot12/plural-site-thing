@@ -106,12 +106,40 @@ public class Alter {
 		journal.makeEntry(entry, attachmentPaths);
 	}
 	
+	public void archiveJournal() {
+		journal.archive();
+	}
+	
+	public boolean isJournalArchived() {
+		return this.journal.isArchived();
+	}
+	
+	public void unarchiveJournal() {
+		journal.unarchive();
+	}
+	
+	public void deleteJournal() {
+		journal.delete();
+	}
+	
+	public boolean isJournalDeleted() {
+		return this.journal.isDeleted();
+	}
+	
+	public Journal getJournal() {
+		return this.journal;
+	}
+	
 	public Iterable<JournalEntry> getJournalEntries() {
 		return journal.getAllEntries();
 	}
 	
 	public boolean deleteJournalEntry(JournalEntry entry) {
 		return journal.deleteEntry(entry);
+	}
+	
+	public boolean deleteJournalEntry(int entryID) {
+		return journal.deleteEntry(entryID);
 	}
 	
 	public String getSystemID() {

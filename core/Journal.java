@@ -3,6 +3,7 @@ package core;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import data.JournalEntry;
 import edu.ncsu.csc316.dsa.map.Map.Entry;
@@ -159,10 +160,20 @@ public class Journal {
 	 * @returns true if successful, false if the chat is archived
 	 */
 	public boolean deleteEntry(JournalEntry entry) {
+		// if the message doesnt exist or is already deleted, do nothing
 		if (entry == null || entry.isDeleted()) {
 			return false;
 		}
-		return this.deleteEntry(entry.id);
+		// remove it from the map
+		this.entries.remove(entry.id);
+		// TODO: test this works
+		this.entryTimes.remove(new TimeButComparable(entry.timestamp));
+		// delete the message (deletes all attachments as well)
+		entry.delete();
+		// scuffed i hate this
+		this.numDeletedMessages++;
+		// let the user know we're chill
+		return true;
 	}
 
 	/**
@@ -175,21 +186,7 @@ public class Journal {
 		if (entryID < 0 || this.isArchived() || this.isDeleted()) {
 			return false;
 		}
-		// get the position of the message in question
-		JournalEntry entry = this.entries.get(entryID);
-		// if the message doesnt exist or is already deleted, do nothing
-		if (entry == null || entry.isDeleted()) {
-			return false;
-		}
-		this.entries.remove(entryID);
-		// TODO: test this works
-		this.entryTimes.remove(new TimeButComparable(entry.timestamp));
-		// delete the message (deletes all attachments as well)
-		entry.delete();
-		// scuffed i hate this
-		this.numDeletedMessages++;
-		// let the user know we're chill
-		return true;
+		return this.deleteEntry(entries.get(entryID));
 	}
 	
 	public JournalEntry getEntryByID(int id) {
@@ -243,7 +240,7 @@ public class Journal {
 		// cursor as we navigate through the tree
 		Position<Entry<TimeButComparable, JournalEntry>> cursor = entryTimes.lookUp(entryTimes.root(), new TimeButComparable(after));
 		// if the cursor is NOT a sentinel, AND the message the cursor points to is after the requested timestamp
-		if (cursor.getElement() != null && cursor.getElement().getValue().timestamp.isAfter(after)) {
+		if (cursor.getElement() != null && !cursor.getElement().getValue().timestamp.isBefore(after)) {
 			// add the message
 			matches.addLast(cursor.getElement().getValue());
 		}
@@ -288,7 +285,7 @@ public class Journal {
 		// cursor as we navigate through the tree
 		Position<Entry<TimeButComparable, JournalEntry>> cursor = entryTimes.lookUp(entryTimes.root(), new TimeButComparable(before));
 		// if the cursor is NOT a sentinel, AND the message the cursor points to is before the requested timestamp
-		if (cursor.getElement() != null && cursor.getElement().getValue().timestamp.isBefore(before)) {
+		if (cursor.getElement() != null && !cursor.getElement().getValue().timestamp.isAfter(before)) {
 			// add the message
 			matches.addLast(cursor.getElement().getValue());
 		}
@@ -356,8 +353,12 @@ public class Journal {
 		// return the list
 		return matches;
 	}
-
+	
 	public List<JournalEntry> search(String content) {
+		return this.search(content, 10);
+	}
+
+	public List<JournalEntry> search(String content, int num) {
 		if (this.isDeleted() || content == null) {
 			return null;
 		}
@@ -370,7 +371,7 @@ public class Journal {
 		for (JournalEntry entry : entries.values()) {
 			if (entry.getContent().toLowerCase().contains(content)) {
 				matches.addLast(entry);
-				if (matches.size() >= 10) {
+				if (matches.size() >= num) {
 					return matches;
 				}
 			}
