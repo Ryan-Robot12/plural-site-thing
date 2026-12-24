@@ -3,9 +3,9 @@ package managers;
 import java.util.*;
 
 import core.Alter;
+import data.Relationship;
 import edu.ncsu.csc316.dsa.graph.AdjacencyMapGraph;
 import edu.ncsu.csc316.dsa.graph.Graph;
-import data.Relationship;
 
 /**
  * Helper class to manage relationships between alters
@@ -24,7 +24,7 @@ public class RelationshipManager {
 	 * Creates a new empty relationship manager
 	 */
 	public RelationshipManager() {
-		this(new AdjacencyMapGraph<Alter, Relationship>());
+		this(new AdjacencyMapGraph<Alter, Relationship>(true));
 	}
 	
 	/**
@@ -32,7 +32,11 @@ public class RelationshipManager {
 	 * @param relationships the initial relationships
 	 */
 	public RelationshipManager(Graph<Alter, Relationship> relationships) {
+		if (!relationships.isDirected()) {
+			throw new IllegalArgumentException("Make sure the graph is directed!");
+		}
 		this.relationships = relationships;
+		this.vertices = new HashMap<Alter, Graph.Vertex<Alter>>();
 		for (Graph.Vertex<Alter> v : relationships.vertices()) {
 			vertices.put(v.getElement(), v);
 		}
@@ -54,29 +58,37 @@ public class RelationshipManager {
 	 * @param alter1 alter 1
 	 * @param alter2 alter 2
 	 * @param type the type of the relationship
-	 * @return false if alter1 or alter2 is not in the graph, true if inserting the edge was successful
 	 */
-	public boolean addRelationship(Alter alter1, Alter alter2, String type) {
+	public void addRelationship(Alter alter1, Alter alter2, String type) {
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		Graph.Vertex<Alter> v2 = vertices.get(alter2);
-		if (v1 == null || v2 == null) {
-			return false;
+		if (v1 == null) {
+			addAlter(alter1);
+			v1 = vertices.get(alter1);
 		}
-		relationships.insertEdge(v1, v2, new Relationship(type));
-		return true;
+		if (v2 == null) {
+			addAlter(alter2);
+			v2 = vertices.get(alter2);
+		}
+		relationships.insertEdge(v1, v2, new Relationship(alter1, alter2, type));
 	}
 
 	/**
 	 * Removes a relationship between two alters
 	 * @param alter1 alter 1
 	 * @param alter2 alter 2
-	 * @return false if either alter is not in the graph, or if the relationship does not exist. true if successful
+	 * @return false if the relationship does not exist. true if successful
 	 */
 	public boolean removeRelationship(Alter alter1, Alter alter2) {
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		Graph.Vertex<Alter> v2 = vertices.get(alter2);
-		if (v1 == null || v2 == null) {
-			return false;
+		if (v1 == null) {
+			addAlter(alter1);
+			v1 = vertices.get(alter1);
+		}
+		if (v2 == null) {
+			addAlter(alter2);
+			v2 = vertices.get(alter2);
 		}
 		Graph.Edge<Relationship> edge = relationships.getEdge(v1, v2);
 		if (edge == null) {
@@ -89,14 +101,30 @@ public class RelationshipManager {
 	/**
 	 * Gets the list of relationships of a given alter
 	 * @param alter the alter to get relationships for
-	 * @return null if the alter is not in the relationship graph, otherwise an Iterable
+	 * @return Iterable[Graph.Edge[Relationship]]
 	 */
 	public Iterable<Graph.Edge<Relationship>> getRelationships(Alter alter) {
 		Graph.Vertex<Alter> v1 = vertices.get(alter);
 		if (v1 == null) {
-			return null;
+			addAlter(alter);
+			v1 = vertices.get(alter);
 		}
 		return relationships.outgoingEdges(v1);
+	}
+	
+	public String getRelationship(Alter alter1, Alter alter2) {
+		Graph.Vertex<Alter> v1 = vertices.get(alter1);
+		Graph.Vertex<Alter> v2 = vertices.get(alter2);
+		if (v1 == null) {
+			addAlter(alter1);
+			v1 = vertices.get(alter1);
+		}
+		if (v2 == null) {
+			addAlter(alter2);
+			v2 = vertices.get(alter2);
+		}
+		Graph.Edge<Relationship> relationship = relationships.getEdge(v1, v2);
+		return relationship == null ? null : relationship.getElement().getType();
 	}
 
 	/**
@@ -106,5 +134,8 @@ public class RelationshipManager {
 	public Graph<Alter, Relationship> getAllRelationships() {
 		return relationships;
 	}
-
+	
+	public Iterable<Graph.Vertex<Alter>> getAltersInGraph() {
+		return relationships.vertices();
+	}
 }
