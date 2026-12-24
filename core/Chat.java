@@ -264,7 +264,7 @@ public class Chat {
 			// if its null, there are no more messages
 			if (messageToAdd == null) {
 				// and we can duck out
-				return matches;
+				return matches.reversed();
 			}
 			// if the position is NOT a sentinel and has NOT been deleted (it shouldn't be here if it is, but sue me)
 			if (messageToAdd.getElement() != null && !messageToAdd.getElement().getValue().isDeleted()) {
@@ -275,10 +275,9 @@ public class Chat {
 			cursor = messageToAdd;
 		}
 		// return the list of matches
-		return matches;
+		return matches.reversed();
 	}
 
-	// TODO: test this lmao
 	/**
 	 * Gets a `num` messages before a given timestamp. Please test this extensively
 	 * @param before timestamp to get messages before
@@ -322,12 +321,6 @@ public class Chat {
 		}
 		// return the list of matches
 		return matches;
-	}
-	
-	private void checkIndex(int index) {
-		if (index < 0 || index >= messages.size()) {
-			throw new IndexOutOfBoundsException();
-		}
 	}
 	
 	/**
@@ -453,6 +446,10 @@ public class Chat {
 //		}
 //		return matches;
 //	}
+	
+	public int numMessages() {
+		return this.messages.size();
+	}
 	
 	@Override
 	public boolean equals(Object o) {

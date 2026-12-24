@@ -69,4 +69,33 @@ public class JournalEntry {
 	public void delete() {
 		this.deleted = true;
 	}
+	
+	public boolean isDeleted() {
+		return this.deleted;
+	}
+	
+	public void archive() {
+		this.archived = true;
+	}
+	
+	public void unarchive() {
+		this.archived = false;
+	}
+	
+	public boolean isArchived() {
+		return this.archived;
+	}
+	
+	public String getContent() {
+		return this.entryData;
+	}
+	
+	public List<Attachment> getAttachments() {
+		return this.attachments;
+	}
+	
+	@Override
+	public String toString() {
+		return this.getClass().getSimpleName() + "<alter=" + this.alter + ", content=" + this.getContent() + ", numAttachments=" + this.attachments.size() + ">";
+	}
 }

@@ -177,6 +177,6 @@ public class ChatMessage implements Comparable<ChatMessage> {
 	
 	@Override
 	public String toString() {
-		return "alter with id " + this.getSender().getAlterid() + " sent '" + this.getContent() + "' at " + this.getTimestamp().toString();
+		return "alter with id " + this.getSender().getAlterID() + " sent '" + this.getContent() + "' at " + this.getTimestamp().toString();
 	}
 }

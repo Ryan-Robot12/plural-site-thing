@@ -31,13 +31,13 @@ public class AlterManager {
 	}
 
 	public boolean addAlter(Alter alter, boolean isnew) {
-		HashMap<String, Alter> system = systems.get(alter.getSystemid());
+		HashMap<String, Alter> system = systems.get(alter.getSystemID());
 		if (system == null) {
 			HashMap<String, Alter> tmp = new HashMap<String, Alter>();
-			tmp.put(alter.getAlterid(), alter);
-			systems.put(alter.getSystemid(), tmp);
+			tmp.put(alter.getAlterID(), alter);
+			systems.put(alter.getSystemID(), tmp);
 		} else {
-			system.put(alter.getAlterid(), alter);
+			system.put(alter.getAlterID(), alter);
 		}
 		if (isnew) {
 			return this.saveAlters(this.filepath);
@@ -46,13 +46,13 @@ public class AlterManager {
 	}
 
 	public boolean addAlter(Alter alter) {
-		HashMap<String, Alter> system = systems.get(alter.getSystemid());
+		HashMap<String, Alter> system = systems.get(alter.getSystemID());
 		if (system == null) {
 			HashMap<String, Alter> tmp = new HashMap<String, Alter>();
-			tmp.put(alter.getAlterid(), alter);
-			systems.put(alter.getSystemid(), tmp);
+			tmp.put(alter.getAlterID(), alter);
+			systems.put(alter.getSystemID(), tmp);
 		} else {
-			system.put(alter.getAlterid(), alter);
+			system.put(alter.getAlterID(), alter);
 		}
 		return this.saveAlters(this.filepath);
 	}

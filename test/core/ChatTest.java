@@ -16,7 +16,7 @@ import data.ChatMessage;
 
 class ChatTest {
 	@Test
-	void testSearching() {
+	void testGetMessagesBefore() {
 		LocalDateTime t0 = LocalDateTime.now();
 		Alter alter1 = new Alter("abc", "123");
 		Alter alter2 = new Alter("def", "456");
@@ -73,6 +73,65 @@ class ChatTest {
 		assertEquals(2, messages.size());
 		assertEquals("first", messages.get(1).getContent());
 		assertEquals("second", messages.get(0).getContent());
+	}
+	
+	@Test
+	void testGetMessagesAfter() {
+		LocalDateTime t0 = LocalDateTime.now();
+		Alter alter1 = new Alter("abc", "123");
+		Alter alter2 = new Alter("def", "456");
+		Chat chat = new Chat(alter1, alter2, 0);
+		assertEquals(null, chat.getMessagesBefore(t0, 5));
+		assertEquals(null, chat.getMessagesBefore(t0, 0));
+		assertEquals(null, chat.getMessagesBefore(t0, -5));
+		wait(50);
+		
+		LocalDateTime t1 = LocalDateTime.now();
+		wait(100);
+		chat.sendMessage(alter1, "first", null);
+		wait(100);
+		
+		LocalDateTime t2 = LocalDateTime.now();
+		wait(100);
+		int id2 = chat.sendMessage(alter2, "second", null);
+		wait(100);
+		
+		LocalDateTime t3 = LocalDateTime.now();
+		wait(100);
+		chat.sendMessage(alter1, "third", null);
+		wait(50);
+		LocalDateTime t4 = LocalDateTime.now();
+
+		List<ChatMessage> messages = chat.getMessagesAfter(t3, 5);
+		assertEquals(1, messages.size());
+		assertEquals("third", messages.get(0).getContent());
+
+		messages = chat.getMessagesAfter(t2, 5);
+		assertEquals(2, messages.size());
+		assertEquals("third", messages.get(0).getContent());
+		assertEquals("second", messages.get(1).getContent());
+
+		messages = chat.getMessagesAfter(t1, 5);
+		assertEquals(3, messages.size());
+		assertEquals("third", messages.get(0).getContent());
+		assertEquals("second", messages.get(1).getContent());
+		assertEquals("first", messages.get(2).getContent());
+		
+		assertTrue(chat.deleteMessage(id2));
+		assertEquals(2, chat.numMessages());
+
+		messages = chat.getMessagesAfter(t3, 5);
+		assertEquals(1, messages.size());
+		assertEquals("third", messages.get(0).getContent());
+
+		messages = chat.getMessagesAfter(t2, 5);
+		assertEquals(1, messages.size());
+		assertEquals("third", messages.get(0).getContent());
+
+		messages = chat.getMessagesAfter(t1, 5);
+		assertEquals(2, messages.size());
+		assertEquals("third", messages.get(0).getContent());
+		assertEquals("first", messages.get(1).getContent());
 	}
 
 	@Test

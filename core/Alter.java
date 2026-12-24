@@ -102,11 +102,11 @@ public class Alter {
 	 * @param entry the user's entry
 	 * @param attachments a list of attachments in this entry
 	 */
-	public void makeEntry(String entry, List<Attachment> attachments) {
-		journal.makeEntry(entry, attachments);
+	public void makeEntry(String entry, List<String> attachmentPaths) {
+		journal.makeEntry(entry, attachmentPaths);
 	}
 	
-	public List<JournalEntry> getJournalEntries() {
+	public Iterable<JournalEntry> getJournalEntries() {
 		return journal.getAllEntries();
 	}
 	
@@ -114,20 +114,20 @@ public class Alter {
 		return journal.deleteEntry(entry);
 	}
 	
-	public String getSystemid() {
+	public String getSystemID() {
 		return systemID;
 	}
 
-	public void setSystemID(String systemid) {
-		this.systemID = systemid;
+	public void setSystemID(String systemID) {
+		this.systemID = systemID;
 	}
 
-	public String getAlterid() {
+	public String getAlterID() {
 		return alterID;
 	}
 
-	public void setAlterID(String alterid) {
-		this.alterID = alterid;
+	public void setAlterID(String alterID) {
+		this.alterID = alterID;
 	}
 
 	public String getFname() {
@@ -236,6 +236,11 @@ public class Alter {
 			return false;
 		}
 		Alter other = (Alter)o;
-		return other.getSystemid().equals(this.getSystemid()) && other.getAlterid().equals(this.getAlterid());
+		return other.getSystemID().equals(this.getSystemID()) && other.getAlterID().equals(this.getAlterID());
+	}
+	
+	@Override
+	public String toString() {
+		return this.getClass().getSimpleName() + "<systemid=" + this.getSystemID() + ", alterid=" + this.getAlterID() + ">";
 	}
 }
