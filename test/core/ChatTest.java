@@ -14,6 +14,14 @@ import core.Alter;
 import data.ChatMessage;
 
 class ChatTest {
+	private void wait(int ms) {
+        try {
+			Thread.sleep(ms, 0);
+		} catch (InterruptedException e) {
+			fail();
+		}
+	}
+	
 	@Test
 	void testGetMessagesBefore() {
 		LocalDateTime t0 = LocalDateTime.now();
@@ -364,14 +372,6 @@ class ChatTest {
 		assertTrue(chat1.equals(chat2));
 		assertFalse(chat1.equals(chat3));
 		assertFalse(chat1.equals("fish"));
-	}
-	
-	private void wait(int ms) {
-        try {
-			Thread.sleep(ms, 0);
-		} catch (InterruptedException e) {
-			fail();
-		}
 	}
 	
 	@Test

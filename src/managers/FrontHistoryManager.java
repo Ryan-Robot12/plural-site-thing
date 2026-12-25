@@ -62,6 +62,7 @@ public class FrontHistoryManager {
 	 */
 	public List<FrontEntry> getFrontHistory(Alter alter) {
 		List<FrontEntry> entries = frontHistory.get(alter);
+//		System.out.println("alter: " + alter + " numEntries=" + entries.size());
 		return entries == null ? new ArrayList<FrontEntry>() : entries.reversed();
 	}
 	
@@ -85,9 +86,9 @@ public class FrontHistoryManager {
 
 	        if (!current.isBefore(timestamp)) {
 	            resultIndex = mid;
-	            high = mid - 1;
-	        } else {
 	            low = mid + 1;
+	        } else {
+	            high = mid - 1;
 	        }
 	    }
 	    return resultIndex;
@@ -110,12 +111,14 @@ public class FrontHistoryManager {
 	    while (low <= high) {
 	        int mid = low + (high - low) / 2;
 	        LocalDateTime current = entries.get(mid).start;
+//	        System.out.println("" + current + " - " + timestamp);
+//	        System.out.println(!current.isAfter(timestamp));
 
 	        if (!current.isAfter(timestamp)) {
 	            resultIndex = mid;
-	            low = mid + 1;
-	        } else {
 	            high = mid - 1;
+	        } else {
+	            low = mid + 1;
 	        }
 	    }
 	    return resultIndex;
@@ -139,11 +142,11 @@ public class FrontHistoryManager {
 	 */
 	private List<FrontEntry> beforeSearchHelper(List<FrontEntry> entries, LocalDateTime before) {
 		int idOfLastEntryBeforeDate = lookUpBefore(entries, before);
+//		System.out.println("id: " + idOfLastEntryBeforeDate);
 		if (idOfLastEntryBeforeDate < 0) {
 			return new ArrayList<FrontEntry>();
 		}
-		// can safely increment here because subList is [a, b)
-		return entries.subList(0, idOfLastEntryBeforeDate + 1);
+		return entries.subList(idOfLastEntryBeforeDate, entries.size());
 	}
 
 	/**
@@ -168,7 +171,8 @@ public class FrontHistoryManager {
 		if (idOfFirstEntryAfterDate < 0) {
 			return new ArrayList<FrontEntry>();
 		}
-		return entries.subList(idOfFirstEntryAfterDate, entries.size());
+		// can safely increment here because subList is [a, b)
+		return entries.subList(0, idOfFirstEntryAfterDate + 1);
 	}
 	
 	/**
@@ -185,7 +189,9 @@ public class FrontHistoryManager {
 		}
 		for (Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
 			Alter alter = entry.getKey();
-			List<FrontEntry> entriesBefore = beforeSearchHelper(entry.getValue(), before);
+//			System.out.println("searching: " + alter);
+			List<FrontEntry> entriesBefore = beforeSearchHelper(entry.getValue().reversed(), before);
+//			System.out.println("numMatching: " + entriesBefore.size());
 			if (!entriesBefore.isEmpty()) {
 				allEntries.put(alter, entriesBefore);
 			}
@@ -197,7 +203,7 @@ public class FrontHistoryManager {
 	 * Gets and returns a Map of all alters' entries where the *start* timestamp is *after* the given timestamp.
 	 * 
 	 * Alters that have no matching entries will not be included in the returned map!
-	 * @param before timestamp to match against
+	 * @param after timestamp to match against
 	 * @return Map[Alter, List[FrontEntry]] where each List is sorted in descending (most recent -> oldest) order
 	 */
 	public Map<Alter, List<FrontEntry>> getAllFrontHistoryAfter(LocalDateTime after) {
@@ -207,7 +213,7 @@ public class FrontHistoryManager {
 		}
 		for (Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
 			Alter alter = entry.getKey();
-			List<FrontEntry> entriesAfter = afterSearchHelper(entry.getValue(), after);
+			List<FrontEntry> entriesAfter = afterSearchHelper(entry.getValue().reversed(), after);
 			if (!entriesAfter.isEmpty()) {
 				allEntries.put(alter, entriesAfter);
 			}

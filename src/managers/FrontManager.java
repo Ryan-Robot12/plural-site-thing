@@ -107,4 +107,46 @@ public class FrontManager {
 	public List<FrontEntry> getFrontHistory(Alter alter) {
 		return historyManager.getFrontHistory(alter);
 	}
+
+	/**
+	 * Gets all entries for the given alter that are *before* the given timestamp
+	 * @param alter alter to look up history for
+	 * @param before timestamp to match
+	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1)
+	 */
+	public List<FrontEntry> getFrontHistoryBefore(Alter alter, LocalDateTime timestamp) {
+		return historyManager.getFrontHistoryBefore(alter, timestamp);
+	}
+	
+	/**
+	 * Gets all entries for the given alter that are *after* the given timestamp
+	 * @param alter alter to look up history for
+	 * @param timestamp timestamp to match
+	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1)
+	 */
+	public List<FrontEntry> getFrontHistoryAfter(Alter alter, LocalDateTime timestamp) {
+		return historyManager.getFrontHistoryAfter(alter, timestamp);
+	}
+	
+	/**
+	 * Gets and returns a Map of all alters' entries where the *start* timestamp is *before* the given timestamp.
+	 * 
+	 * Alters that have no matching entries will not be included in the returned map!
+	 * @param timestamp timestamp to match against
+	 * @return Map[Alter, List[FrontEntry]] where each List is sorted in descending (most recent -> oldest) order
+	 */
+	public Map<Alter, List<FrontEntry>> getAllFrontHistoryBefore(LocalDateTime timestamp) {
+		return historyManager.getAllFrontHistoryBefore(timestamp);
+	}
+
+	/**
+	 * Gets and returns a Map of all alters' entries where the *start* timestamp is *after* the given timestamp.
+	 * 
+	 * Alters that have no matching entries will not be included in the returned map!
+	 * @param timestamp timestamp to match against
+	 * @return Map[Alter, List[FrontEntry]] where each List is sorted in descending (most recent -> oldest) order
+	 */
+	public Map<Alter, List<FrontEntry>> getAllFrontHistoryAfter(LocalDateTime timestamp) {
+		return historyManager.getAllFrontHistoryAfter(timestamp);
+	}
 }
