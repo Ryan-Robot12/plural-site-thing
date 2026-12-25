@@ -84,6 +84,14 @@ public class FrontManager {
 	}
 	
 	/**
+	 * Gets a list of the current front landscape
+	 * @return a Map of alters:front statuses
+	 */
+	public FrontEntry getCurrentFrontStatus(Alter alter) {
+		return currentFrontStatus.get(alter);
+	}
+	
+	/**
 	 * Gets all entries in the FrontHistoryManager database
 	 * @return a Map of alter:list<FrontEntry>
 	 */

@@ -4,6 +4,8 @@ import java.util.*;
 
 import core.Alter;
 import data.FrontEntry;
+import data.TimeButComparable;
+import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
 
 /**
  * Class for managing front history
@@ -12,7 +14,7 @@ public class FrontHistoryManager {
 	/**
 	 * Map of alters to a list of their front entries
 	 */
-	private Map<Alter, List<FrontEntry>> frontHistory;
+	private Map<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> frontHistory;
 	
 	/**
 	 * Constructs a new front history manager with a blank map of entries
@@ -57,6 +59,7 @@ public class FrontHistoryManager {
 	 * @return List<FrontEntry> if the alter is in the map, otherwise null
 	 */
 	public List<FrontEntry> getFrontHistory(Alter alter) {
-		return frontHistory.get(alter);
+		List<FrontEntry> entries = frontHistory.get(alter);
+		return entries == null ? new ArrayList<FrontEntry>() : entries.reversed();
 	}
 }

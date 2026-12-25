@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import data.ChatMessage;
+import data.TimeButComparable;
 import edu.ncsu.csc316.dsa.list.positional.PositionalList;
 import edu.ncsu.csc316.dsa.map.Map;
 import edu.ncsu.csc316.dsa.map.Map.Entry;
@@ -26,33 +27,6 @@ public class Chat {
 	private int id;
 	private int currentSearchIndex = -1;
 	private int numDeletedMessages = 0;
-	
-	// i hate you. why
-	private class TimeButComparable implements Comparable<TimeButComparable> {
-		private LocalDateTime timestamp;
-		
-		public TimeButComparable(LocalDateTime timestamp) {
-			this.timestamp = timestamp;
-		}
-		
-		public LocalDateTime getTimestamp() {
-			return this.timestamp;
-		}
-		
-		@Override
-		public int compareTo(TimeButComparable other) {
-			return this.getTimestamp().compareTo(other.getTimestamp());
-		}
-		
-		@Override
-		public boolean equals(Object other) {
-			if (!(other instanceof TimeButComparable)) {
-				return false;
-			}
-			return ((TimeButComparable)other).getTimestamp().equals(this.getTimestamp());
-		}
-		
-	}
 	
 	// TODO: add support for multiple alters
 

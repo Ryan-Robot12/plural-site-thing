@@ -138,4 +138,8 @@ public class RelationshipManager {
 	public Iterable<Graph.Vertex<Alter>> getAltersInGraph() {
 		return relationships.vertices();
 	}
+	
+	public Iterable<Graph.Edge<Relationship>> getRelationships() {
+		return relationships.edges();
+	}
 }
