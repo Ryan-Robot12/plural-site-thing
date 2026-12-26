@@ -69,4 +69,28 @@ public class FrontEntry {
 	public boolean isDeleted() {
 		return this.isDeleted;
 	}
+	
+	private String typeString() {
+		if (this.type == FrontStatus.NONE) {
+			return "NONE";
+		}
+		if (this.type == FrontStatus.FRONTING) {
+			return "FRONTING";
+		}
+		if (this.type == FrontStatus.COFRONTING) {
+			return "COFRONTING";
+		}
+		if (this.type == FrontStatus.COCON) {
+			return "COCON";
+		}
+		if (this.type == FrontStatus.PASSIVE_INFLUENCE) {
+			return "PASSIVE_INFLUENCE";
+		}
+		return "ERR";
+	}
+	
+	@Override
+	public String toString() {
+		return this.getClass().getSimpleName() + "<alter=" + this.alter + ", type=" + this.typeString() + ", note=" + this.note + ", start=" + this.start + ">";
+	}
 }

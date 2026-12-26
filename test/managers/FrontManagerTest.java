@@ -3,8 +3,10 @@ package managers;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +23,7 @@ class FrontManagerTest {
 		}
 	}
 	
-//	@Test
+	@Test
 	void testSimpleFronting() {
 		FrontManager manager = new FrontManager();
 		Alter alter1 = new Alter("abc", "123");
@@ -30,55 +32,102 @@ class FrontManagerTest {
 		Alter alter4 = new Alter("jkl", "012");
 		Alter alter5 = new Alter("mno", "345");
 		
-		manager.addAlterToFront(alter1, FrontStatus.CURRENTLY_FRONTING, "first");
-		manager.addAlterToFront(alter1, FrontStatus.CURRENTLY_PASSIVE, "switch1");
+		manager.addAlterToFront(alter1, FrontStatus.FRONTING, "first");
+		wait(50);
+		manager.addAlterToFront(alter1, FrontStatus.COCON, "switch1");
+		wait(50);
 		assertTrue(manager.removeAlterFromFront(alter1));
 		assertFalse(manager.removeAlterFromFront(alter1));
 		
-		List<FrontEntry> entries = manager.getFrontHistory(alter1);
-		assertEquals(2, entries.size());
-		assertEquals("switch1", entries.get(0).note);
-		assertEquals(FrontStatus.CURRENTLY_PASSIVE, entries.get(0).type);
-		assertEquals("first", entries.get(1).note);
-		assertEquals(FrontStatus.CURRENTLY_FRONTING, entries.get(1).type);
+		Iterator<FrontEntry> iter = manager.getFrontHistoryList(alter1).iterator();
+		assertTrue(iter.hasNext());
+		FrontEntry val = iter.next();
+		assertEquals("switch1", val.note);
+		assertEquals(FrontStatus.COCON, val.type);
+		assertTrue(iter.hasNext());
+		val = iter.next();
+		assertEquals("first", val.note);
+		assertEquals(FrontStatus.FRONTING, val.type);
+		assertFalse(iter.hasNext());
 		
-		assertTrue(manager.getFrontHistory(alter2).isEmpty());
+		assertFalse(manager.getFrontHistory(alter2).iterator().hasNext());
 
-		manager.addAlterToFront(alter2, FrontStatus.CURRENTLY_FRONTING, "2->front");
-		manager.addAlterToFront(alter3, FrontStatus.CURRENTLY_COFRONTING, "3->cofront");
-		manager.addAlterToFront(alter4, FrontStatus.CURRENTLY_COCON, "4->cocon");
-		manager.addAlterToFront(alter1, FrontStatus.CURRENTLY_PASSIVE, "1->passive");
+		manager.addAlterToFront(alter2, FrontStatus.FRONTING, "2->front");
+		wait(50);
+		manager.addAlterToFront(alter3, FrontStatus.COFRONTING, "3->cofront");
+		wait(50);
+		manager.addAlterToFront(alter4, FrontStatus.COCON, "4->cocon");
+		wait(50);
+		manager.addAlterToFront(alter1, FrontStatus.PASSIVE_INFLUENCE, "1->passive");
+		wait(50);
+		// this shouldnt change anything:
+		manager.addAlterToFront(alter1, FrontStatus.PASSIVE_INFLUENCE, "1->passive");
+		
+		Set<Alter> currentFronters = manager.getCurrentFronters();
+		assertEquals(4, currentFronters.size());
+		assertTrue(currentFronters.contains(alter1));
+		assertTrue(currentFronters.contains(alter2));
+		assertTrue(currentFronters.contains(alter3));
+		assertTrue(currentFronters.contains(alter4));
+		assertFalse(currentFronters.contains(alter5));
 		
 		FrontEntry entry = manager.getCurrentFrontStatus(alter1);
-		assertEquals(FrontStatus.CURRENTLY_PASSIVE, entry.type);
+		assertEquals(FrontStatus.PASSIVE_INFLUENCE, entry.type);
 
 		entry = manager.getCurrentFrontStatus(alter2);
-		assertEquals(FrontStatus.CURRENTLY_FRONTING, entry.type);
+		assertEquals(FrontStatus.FRONTING, entry.type);
 
 		entry = manager.getCurrentFrontStatus(alter3);
-		assertEquals(FrontStatus.CURRENTLY_COFRONTING, entry.type);
+		assertEquals(FrontStatus.COFRONTING, entry.type);
 
 		entry = manager.getCurrentFrontStatus(alter4);
-		assertEquals(FrontStatus.CURRENTLY_COCON, entry.type);
+		assertEquals(FrontStatus.COCON, entry.type);
 		
-		manager.addAlterToFront(alter1, FrontStatus.CURRENTLY_COFRONTING, "1->cofront");
+		wait(50);
+		manager.addAlterToFront(alter1, FrontStatus.COFRONTING, "1->cofront");
 
 		entry = manager.getCurrentFrontStatus(alter1);
-		assertEquals(FrontStatus.CURRENTLY_COFRONTING, entry.type);
+		assertEquals(FrontStatus.COFRONTING, entry.type);
 		
 		assertNull(manager.getCurrentFrontStatus(alter5));
 		
 		manager.removeAlterFromFront(alter4);
+		wait(50);
 		manager.removeAlterFromFront(alter3);
+		wait(50);
 		manager.removeAlterFromFront(alter2);
+		wait(50);
 		manager.removeAlterFromFront(alter1);
+		wait(50);
 		
 		assertNull(manager.getCurrentFrontStatus(alter1));
 		assertNull(manager.getCurrentFrontStatus(alter2));
 		assertNull(manager.getCurrentFrontStatus(alter3));
 		assertNull(manager.getCurrentFrontStatus(alter4));
 		
-		entries = manager.getFrontHistory(alter1);
+//		List<FrontEntry> entries = manager.getFrontHistoryList(alter1);
+//		for (FrontEntry e : entries) {
+//			System.out.println(e);
+//		}
+//		assertEquals(4, entries.size());
+		iter = manager.getFrontHistoryList(alter1).iterator();
+		assertTrue(iter.hasNext());
+		val = iter.next();
+		assertEquals("1->cofront", val.note);
+		assertEquals(FrontStatus.COFRONTING, val.type);
+		assertTrue(iter.hasNext());
+		val = iter.next();
+		assertEquals("1->passive", val.note);
+		assertEquals(FrontStatus.PASSIVE_INFLUENCE, val.type);
+		assertTrue(iter.hasNext());
+		val = iter.next();
+		assertEquals("switch1", val.note);
+		assertEquals(FrontStatus.COCON, val.type);
+		assertTrue(iter.hasNext());
+		val = iter.next();
+		assertEquals("first", val.note);
+		assertEquals(FrontStatus.FRONTING, val.type);
+		assertFalse(iter.hasNext());
 	}
 	
 	@Test
@@ -94,20 +143,20 @@ class FrontManagerTest {
 		
 		LocalDateTime t1 = LocalDateTime.now();
 		wait(20);
-		manager.addAlterToFront(alter1, FrontStatus.CURRENTLY_FRONTING, "1->front");
+		manager.addAlterToFront(alter1, FrontStatus.FRONTING, "1->front");
 		wait(20);
 		LocalDateTime t2 = LocalDateTime.now();
 		wait(20);
-		manager.addAlterToFront(alter2, FrontStatus.CURRENTLY_PASSIVE, "2->passive");
+		manager.addAlterToFront(alter2, FrontStatus.PASSIVE_INFLUENCE, "2->passive");
 		wait(20);
 		LocalDateTime t3 = LocalDateTime.now();
 		wait(20);
-		manager.addAlterToFront(alter3, FrontStatus.CURRENTLY_COCON, "3->cocon");
+		manager.addAlterToFront(alter3, FrontStatus.COCON, "3->cocon");
 		manager.removeAlterFromFront(alter1);
 		wait(20);
 		LocalDateTime t4 = LocalDateTime.now();
 		wait(20);
-		manager.addAlterToFront(alter1, FrontStatus.CURRENTLY_COFRONTING, "1->cofront");
+		manager.addAlterToFront(alter1, FrontStatus.COFRONTING, "1->cofront");
 		wait(20);
 		LocalDateTime t5 = LocalDateTime.now();
 		wait(20);
@@ -123,21 +172,25 @@ class FrontManagerTest {
 		 * as separate entries, in that order in the search list
 		 */
 		// sanity check:
-		List<FrontEntry> entries = manager.getFrontHistory(alter1);
-		assertEquals(2, entries.size());
-		assertEquals("1->cofront", entries.get(0).note);
-		assertEquals("1->front", entries.get(1).note);
+		Iterator<FrontEntry> iter = manager.getFrontHistoryList(alter1).iterator();
+		assertTrue(iter.hasNext());
+		assertEquals("1->cofront", iter.next().note);
+		assertTrue(iter.hasNext());
+		assertEquals("1->front", iter.next().note);
+		assertFalse(iter.hasNext());
+
+		iter = manager.getFrontHistory(alter2).iterator();
+		assertTrue(iter.hasNext());
+		assertEquals("2->passive", iter.next().note);
+		assertFalse(iter.hasNext());
 		
-		entries = manager.getFrontHistory(alter2);
-		assertEquals(1, entries.size());
-		assertEquals("2->passive", entries.get(0).note);
-		
-		entries = manager.getFrontHistory(alter3);
-		assertEquals(1, entries.size());
-		assertEquals("3->cocon", entries.get(0).note);
+		iter = manager.getFrontHistory(alter3).iterator();
+		assertTrue(iter.hasNext());
+		assertEquals("3->cocon", iter.next().note);
+		assertFalse(iter.hasNext());
 		
 //		System.out.println("--here--");
-		entries = manager.getFrontHistoryBefore(alter1, t4);
+		List<FrontEntry> entries = manager.getFrontHistoryBefore(alter1, t4);
 		assertEquals(1, entries.size());
 		assertEquals("1->front", entries.get(0).note);
 		

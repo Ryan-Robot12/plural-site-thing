@@ -4,19 +4,19 @@ public enum FrontStatus {
 	/**
 	 * The alter is currently fronting
 	 */
-	CURRENTLY_FRONTING,
+	FRONTING,
 	/**
 	 * The alter is currently co-fronting
 	 */
-	CURRENTLY_COFRONTING,
+	COFRONTING,
 	/**
 	 * The alter is currently co-con
 	 */
-	CURRENTLY_COCON,
+	COCON,
 	/**
 	 * The alter is currently exerting passive influence
 	 */
-	CURRENTLY_PASSIVE,
+	PASSIVE_INFLUENCE,
 	/**
 	 * The alter is not currently at front
 	 */

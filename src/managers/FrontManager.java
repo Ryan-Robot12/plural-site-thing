@@ -55,11 +55,20 @@ public class FrontManager {
 	 * @param note any notes the user had
 	 */
 	public void addAlterToFront(Alter alter, FrontStatus status, String note) {
-		FrontEntry old = currentFrontStatus.put(alter, new FrontEntry(alter, status, note));
+		FrontEntry old = currentFrontStatus.get(alter);
+		// if the alter was already in front
 		if (old != null) {
-			old.end = LocalDateTime.now();
-			historyManager.addEntry(old);
+			// if the front type is the same, do nothing
+			if (old.type == status) {
+				return;
+			// if the front type is different, add the old entry to the history manager
+			} else {
+				old.end = LocalDateTime.now();
+				historyManager.addEntry(old);
+			}
 		}
+		// add the new entry to the map
+		currentFrontStatus.put(alter, new FrontEntry(alter, status, note));
 	}
 
 	/**
@@ -81,8 +90,8 @@ public class FrontManager {
 	 * Gets a list of the current front landscape
 	 * @return a Map of alters:front statuses
 	 */
-	public Map<Alter, FrontEntry> getCurrentFrontStatus() {
-		return currentFrontStatus;
+	public Set<Alter> getCurrentFronters() {
+		return currentFrontStatus.keySet();
 	}
 	
 	/**
@@ -106,8 +115,13 @@ public class FrontManager {
 	 * @param alter alter to get history for
 	 * @return null if they have no entries, otherwise List<FrontEntry>
 	 */
-	public BinarySearchTreeMap<TimeButComparable, FrontEntry> getFrontHistory(Alter alter) {
-		return historyManager.getFrontHistory(alter);
+	public Iterable<FrontEntry> getFrontHistory(Alter alter) {
+		BinarySearchTreeMap<TimeButComparable, FrontEntry> entries = historyManager.getFrontHistory(alter);
+		return entries == null ? new ArrayList<FrontEntry>() : entries.values();
+	}
+	
+	public List<FrontEntry> getFrontHistoryList(Alter alter) {
+		return historyManager.getFrontHistoryList(alter);
 	}
 
 	/**

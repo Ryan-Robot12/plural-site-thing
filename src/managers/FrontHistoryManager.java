@@ -78,9 +78,18 @@ public class FrontHistoryManager {
 		return entries == null ? new RedBlackTreeMap<TimeButComparable, FrontEntry>() : entries;
 	}
 	
+	public List<FrontEntry> getFrontHistoryList(Alter alter) {
+		List<FrontEntry> list = new ArrayList<FrontEntry>();
+		BinarySearchTreeMap<TimeButComparable, FrontEntry> entries = getFrontHistory(alter);
+		for (Entry<TimeButComparable, FrontEntry> entry : entries.entrySet()) {
+			list.addLast(entry.getValue());
+		}
+		return list.reversed();
+	}
+	
 	private List<FrontEntry> beforeSearchHelper(BinarySearchTreeMap<TimeButComparable, FrontEntry> entries, LocalDateTime before, int num) {
 		if (entries == null || entries.isEmpty()) {
-			return null;
+			return new ArrayList<FrontEntry>();
 		}
 		// list of matches
 		List<FrontEntry> matches = new ArrayList<FrontEntry>();
@@ -128,7 +137,7 @@ public class FrontHistoryManager {
 		// or if this chat is deleted
 		if (num <= 0 || frontHistory.isEmpty()) {
 			// do nothing
-			return null;
+			return new ArrayList<FrontEntry>();
 		}
 //		BinarySearchTreeMap<TimeButComparable, FrontEntry> entries = frontHistory.get(alter);
 		return beforeSearchHelper(frontHistory.get(alter), before, num);
@@ -136,7 +145,7 @@ public class FrontHistoryManager {
 	
 	private List<FrontEntry> afterSearchHelper(BinarySearchTreeMap<TimeButComparable, FrontEntry> entries, LocalDateTime after, int num) {
 		if (entries == null || entries.isEmpty()) {
-			return null;
+			return new ArrayList<FrontEntry>();
 		}
 		// list of matches
 		List<FrontEntry> matches = new ArrayList<FrontEntry>();
@@ -184,7 +193,7 @@ public class FrontHistoryManager {
 		// or this chat is deleted
 		if (num <= 0 || frontHistory.isEmpty()) {
 			// do nothing
-			return null;
+			return new ArrayList<FrontEntry>();
 		}
 		return afterSearchHelper(frontHistory.get(alter), after, num);
 	}
