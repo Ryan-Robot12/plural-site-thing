@@ -28,12 +28,17 @@ public class FrontEntry {
 	 * Type (front, co-front, co-con, passive influence)
 	 */
 	public FrontStatus type;
+	/**
+	 * Whether or not this entry has been deleted
+	 */
+	public boolean isDeleted;
 	
 	/**
 	 * Creates a new FrontEntry
 	 * @param alter the alter at front
 	 * @param type the type (front, co-front, co-con, passive influence)
 	 * @param note any notes the user had
+	 * @param id ID of this entry
 	 */
 	public FrontEntry(Alter alter, FrontStatus type, String note) {
 		this(alter, type, note, LocalDateTime.now(), null);
@@ -47,6 +52,7 @@ public class FrontEntry {
 	 * @param note any notes the user had
 	 * @param start when (server time) the alter started fronting
 	 * @param end when (server time) the alter left front
+	 * @param id ID of this entry
 	 */
 	public FrontEntry(Alter alter, FrontStatus type, String note, LocalDateTime start, LocalDateTime end) {
 		this.start = start;
@@ -54,5 +60,13 @@ public class FrontEntry {
 		this.alter = alter;
 		this.note = note;
 		this.type = type;
+	}
+	
+	public void delete() {
+		this.isDeleted = true;
+	}
+	
+	public boolean isDeleted() {
+		return this.isDeleted;
 	}
 }

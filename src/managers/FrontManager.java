@@ -6,6 +6,8 @@ import java.util.*;
 import core.Alter;
 import data.FrontEntry;
 import data.FrontStatus;
+import data.TimeButComparable;
+import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
 
 /**
  * Helper class for managing front entries and front history
@@ -95,7 +97,7 @@ public class FrontManager {
 	 * Gets all entries in the FrontHistoryManager database
 	 * @return a Map of alter:list<FrontEntry>
 	 */
-	public Map<Alter, List<FrontEntry>> getFrontHistory() {
+	public Map<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> getFrontHistory() {
 		return historyManager.getAllFrontHistory();
 	}
 	
@@ -104,7 +106,7 @@ public class FrontManager {
 	 * @param alter alter to get history for
 	 * @return null if they have no entries, otherwise List<FrontEntry>
 	 */
-	public List<FrontEntry> getFrontHistory(Alter alter) {
+	public BinarySearchTreeMap<TimeButComparable, FrontEntry> getFrontHistory(Alter alter) {
 		return historyManager.getFrontHistory(alter);
 	}
 
@@ -112,10 +114,21 @@ public class FrontManager {
 	 * Gets all entries for the given alter that are *before* the given timestamp
 	 * @param alter alter to look up history for
 	 * @param before timestamp to match
-	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1)
+	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1). Maximum is 10
 	 */
 	public List<FrontEntry> getFrontHistoryBefore(Alter alter, LocalDateTime timestamp) {
-		return historyManager.getFrontHistoryBefore(alter, timestamp);
+		return getFrontHistoryBefore(alter, timestamp, 10);
+	}
+
+	/**
+	 * Gets all entries for the given alter that are *before* the given timestamp
+	 * @param alter alter to look up history for
+	 * @param before timestamp to match
+	 * @param num maximum number of entries to get
+	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1)
+	 */
+	public List<FrontEntry> getFrontHistoryBefore(Alter alter, LocalDateTime timestamp, int num) {
+		return historyManager.getFrontHistoryBefore(alter, timestamp, num);
 	}
 	
 	/**
@@ -125,7 +138,17 @@ public class FrontManager {
 	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1)
 	 */
 	public List<FrontEntry> getFrontHistoryAfter(Alter alter, LocalDateTime timestamp) {
-		return historyManager.getFrontHistoryAfter(alter, timestamp);
+		return getFrontHistoryAfter(alter, timestamp, 10);
+	}
+	
+	/**
+	 * Gets all entries for the given alter that are *after* the given timestamp
+	 * @param alter alter to look up history for
+	 * @param timestamp timestamp to match
+	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1)
+	 */
+	public List<FrontEntry> getFrontHistoryAfter(Alter alter, LocalDateTime timestamp, int num) {
+		return historyManager.getFrontHistoryAfter(alter, timestamp, num);
 	}
 	
 	/**
