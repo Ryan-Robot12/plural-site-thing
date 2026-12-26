@@ -27,6 +27,8 @@ public class ChatManager {
 		// scuffed but thisll only run once when the thing starts up so
 		// scuffed it will be
 		Set<Alter> alters = new HashSet<Alter>();
+		this.chats = new AdjacencyMapGraph<Alter, Chat>();
+		this.vertices = new HashMap<Alter, Graph.Vertex<Alter>>();
 		// for each chat in the initial list
 		for (Chat chat : initialChats) {
 			Graph.Vertex<Alter> firstVertex;
@@ -62,15 +64,22 @@ public class ChatManager {
 	}
 
 	public Chat getChat(Alter alter1, Alter alter2) {
+		if (alter1 == null || alter2 == null) {
+			return null;
+		}
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		Graph.Vertex<Alter> v2 = vertices.get(alter2);
 		if (v1 == null || v2 == null) {
 			return null;
 		}
-		return chats.getEdge(v1, v2).getElement();
+		Graph.Edge<Chat> chat = chats.getEdge(v1, v2);
+		return chat == null ? null : chat.getElement();
 	}
 
 	public Iterable<Graph.Edge<Chat>> getChats(Alter alter1) {
+		if (alter1 == null) {
+			return new ArrayList<Graph.Edge<Chat>>();
+		}
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		if (v1 == null) {
 			return null;
@@ -82,25 +91,54 @@ public class ChatManager {
 		return chats.edges();
 	}
 
-	public boolean newChat(Alter alter1, Alter alter2) {
+	public Chat newChat(Alter alter1, Alter alter2) {
+		if (alter1 == null || alter2 == null || alter1.equals(alter2)) {
+			return null;
+		}
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		Graph.Vertex<Alter> v2 = vertices.get(alter2);
-		if (v1 == null || v2 == null) {
+		if (v1 == null) {
+			vertices.put(alter1, chats.insertVertex(alter1));
+			v1 = vertices.get(alter1);
+		}
+		if (v2 == null) {
+			vertices.put(alter2, chats.insertVertex(alter2));
+			v2 = vertices.get(alter2);
+		}
+		Chat existingChat = getChat(alter1, alter2);
+		if (existingChat != null && !existingChat.isDeleted()) {
+			return existingChat;
+		}
+		Chat newChat = new Chat(alter1, alter2, chats.numEdges() + this.numDeletedChats);
+		chats.insertEdge(v1, v2, newChat);
+		return newChat;
+	}
+	
+	public boolean deleteChat(Chat chat) {
+		if (chat == null) {
 			return false;
 		}
-		chats.insertEdge(v1, v2, new Chat(alter1, alter2, chats.numEdges() + this.numDeletedChats));
-		return true;
+		if (chat.isDeleted()) {
+			return true;
+		}
+		return this.deleteChat(chat.getFirstAlter(), chat.getSecondAlter());
 	}
 
 	public boolean deleteChat(Alter alter1, Alter alter2) {
+		if (alter1 == null || alter2 == null) {
+			return false;
+		}
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		Graph.Vertex<Alter> v2 = vertices.get(alter2);
 		if (v1 == null || v2 == null) {
 			return false;
 		}
 		Graph.Edge<Chat> toDelete = chats.getEdge(v1, v2);
-		if (toDelete == null || toDelete.getElement().isDeleted()) {
+		if (toDelete == null) {
 			return false;
+		}
+		if (toDelete.getElement().isDeleted()) {
+			return true;
 		}
 		toDelete.getElement().delete();
 		chats.removeEdge(toDelete);
@@ -108,14 +146,20 @@ public class ChatManager {
 	}
 
 	public boolean archiveChat(Alter alter1, Alter alter2) {
+		if (alter1 == null || alter2 == null) {
+			return false;
+		}
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		Graph.Vertex<Alter> v2 = vertices.get(alter2);
 		if (v1 == null || v2 == null) {
 			return false;
 		}
 		Graph.Edge<Chat> toArchive = chats.getEdge(v1, v2);
-		if (toArchive == null || toArchive.getElement().isArchived()) {
+		if (toArchive == null) {
 			return false;
+		}
+		if (toArchive.getElement().isArchived()) {
+			return true;
 		}
 		toArchive.getElement().archive();
 		chats.removeEdge(toArchive);

@@ -98,6 +98,9 @@ public class Chat {
 	 * Deleting all messages also deletes all attachments.
 	 */
 	public void delete() {
+		if (this.isDeleted()) {
+			return;
+		}
 		this.deleted = true;
 		for (ChatMessage message : this.messages.values()) {
 			message.delete();
@@ -423,6 +426,10 @@ public class Chat {
 	
 	public int numMessages() {
 		return this.messages.size();
+	}
+	
+	public boolean isEmpty() {
+		return this.numMessages() == 0;
 	}
 	
 	@Override
