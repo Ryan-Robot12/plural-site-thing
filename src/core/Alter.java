@@ -268,6 +268,11 @@ public class Alter {
 	}
 	
 	@Override
+	public int hashCode() {
+		return this.getSystemID().hashCode() * this.getAlterID().hashCode() * 109345121;
+	}
+	
+	@Override
 	public String toString() {
 		return this.getClass().getSimpleName() + "<systemid=" + this.getSystemID() + ", alterid=" + this.getAlterID() + ">";
 	}

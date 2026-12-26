@@ -26,36 +26,26 @@ public class ChatManager {
 		this.numDeletedChats = 0;
 		// scuffed but thisll only run once when the thing starts up so
 		// scuffed it will be
-		Set<Alter> alters = new HashSet<Alter>();
 		this.chats = new AdjacencyMapGraph<Alter, Chat>();
 		this.vertices = new HashMap<Alter, Graph.Vertex<Alter>>();
 		// for each chat in the initial list
 		for (Chat chat : initialChats) {
-			Graph.Vertex<Alter> firstVertex;
-			Graph.Vertex<Alter> secondVertex;
-			// if the alter has already been added to the graph
-			if (alters.contains(chat.getFirstAlter())) {
-				// get the vertex of that alter from the map
-				firstVertex = vertices.get(chat.getFirstAlter());
-			} else {
-				// otherwise, insert the vertex
+			Graph.Vertex<Alter> firstVertex = vertices.get(chat.getFirstAlter());
+			Graph.Vertex<Alter> secondVertex = vertices.get(chat.getSecondAlter());
+			// if the alter hasn't been added to the graph
+			if (firstVertex == null) {
+				// insert the alter into the graph
 				firstVertex = chats.insertVertex(chat.getFirstAlter());
 				// insert it into the map
 				vertices.put(chat.getFirstAlter(), firstVertex);
-				// and update the set
-				alters.add(chat.getFirstAlter());
+				System.out.println("added first alter: " + chat.getFirstAlter());
 			}
-			// if the alter has already been added to the graph
-			if (alters.contains(chat.getSecondAlter())) {
-				// get the vertex of that alter from the map
-				secondVertex = vertices.get(chat.getSecondAlter());
-			} else {
-				// otherwise, insert the vertex
+			if (secondVertex == null) {
+				// insert the alter into the graph
 				secondVertex = chats.insertVertex(chat.getSecondAlter());
 				// insert it into the map
-				vertices.put(chat.getSecondAlter(), firstVertex);
-				// and update the set
-				alters.add(chat.getSecondAlter());
+				vertices.put(chat.getFirstAlter(), secondVertex);
+				System.out.println("added second alter: " + chat.getSecondAlter());
 			}
 			// add the chat to the graph
 			// since this graph is undirected, it will show up when you do .outgoingEdges() for both vertices (alters)
