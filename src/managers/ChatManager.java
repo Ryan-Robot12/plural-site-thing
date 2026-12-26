@@ -82,7 +82,7 @@ public class ChatManager {
 		}
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		if (v1 == null) {
-			return null;
+			return new ArrayList<Graph.Edge<Chat>>();
 		}
 		return chats.outgoingEdges(v1);
 	}
@@ -137,12 +137,19 @@ public class ChatManager {
 		if (toDelete == null) {
 			return false;
 		}
-		if (toDelete.getElement().isDeleted()) {
-			return true;
-		}
 		toDelete.getElement().delete();
 		chats.removeEdge(toDelete);
 		return true;
+	}
+	
+	public boolean archiveChat(Chat chat) {
+		if (chat == null) {
+			return false;
+		}
+		if (chat.isArchived()) {
+			return true;
+		}
+		return this.archiveChat(chat.getFirstAlter(), chat.getSecondAlter());
 	}
 
 	public boolean archiveChat(Alter alter1, Alter alter2) {

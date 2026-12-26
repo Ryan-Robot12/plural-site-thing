@@ -439,4 +439,9 @@ public class Chat {
 		}
 		return ((Chat)o).getID() == this.getID();
 	}
+	
+	@Override
+	public String toString() {
+		return this.getClass().getSimpleName() + "<alter1=" + this.getFirstAlter() + ", alter2=" + this.getSecondAlter() + ">";
+	}
 }
