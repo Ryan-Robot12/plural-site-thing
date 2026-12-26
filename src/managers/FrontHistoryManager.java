@@ -61,7 +61,7 @@ public class FrontHistoryManager {
 	
 	/**
 	 * Gets and returns all front history entries
-	 * @return a Map of alter:list of front entries
+	 * @return a Map of alter:map of front entries sorted by *start* timestamp
 	 */
 	public Map<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> getAllFrontHistory() {
 		return frontHistory;
@@ -70,71 +70,13 @@ public class FrontHistoryManager {
 	/**
 	 * Gets the front history for a specific alter
 	 * @param alter alter to get history for
-	 * @return List[FrontEntry] sorted from latest -> oldest if the alter is in the map, otherwise null
+	 * @return BinarySearchTreeMap[TimeButComparable, FrontEntry] of entries from the given alter. Can be empty
 	 */
 	public BinarySearchTreeMap<TimeButComparable, FrontEntry> getFrontHistory(Alter alter) {
 		BinarySearchTreeMap<TimeButComparable, FrontEntry> entries = frontHistory.get(alter);
 //		System.out.println("alter: " + alter + " numEntries=" + entries.size());
 		return entries == null ? new RedBlackTreeMap<TimeButComparable, FrontEntry>() : entries;
 	}
-	
-//	/**
-//	 * Finds the first entry in an alter's front history where the **start** timestamp is **after** a given timestamp
-//	 * @param entries the list of entries to look through
-//	 * @param timestamp timestamp to look for
-//	 * @return -2 if error (no entries in map, given list=null, given list=empty), -1 if no matching entries, otherwise list index
-//	 */
-//	private int lookUpAfter(List<FrontEntry> entries, LocalDateTime timestamp) {
-//		if (frontHistory.isEmpty() || entries == null || entries.isEmpty()) {
-//			return -2;
-//		}
-//		int low = 0;
-//	    int high = entries.size() - 1;
-//	    int resultIndex = -1;
-//
-//	    while (low <= high) {
-//	        int mid = low + (high - low) / 2;
-//	        LocalDateTime current = entries.get(mid).start;
-//
-//	        if (!current.isBefore(timestamp)) {
-//	            resultIndex = mid;
-//	            low = mid + 1;
-//	        } else {
-//	            high = mid - 1;
-//	        }
-//	    }
-//	    return resultIndex;
-//	}
-//	
-//	/**
-//	 * Finds the last entry in an alter's list where the **start** timestamp is **before** the given timestamp
-//	 * @param entries the list of entries to look through
-//	 * @param timestamp timestamp to compare entries against
-//	 * @return -2 if error (no entries in map, given list=null, given list=empty), -1 if no matching entries, otherwise list index
-//	 */
-//	private int lookUpBefore(List<FrontEntry> entries, LocalDateTime timestamp) {
-//		if (frontHistory.isEmpty() || entries == null || entries.isEmpty()) {
-//			return -2;
-//		}
-//		int low = 0;
-//	    int high = entries.size() - 1;
-//	    int resultIndex = -1;
-//
-//	    while (low <= high) {
-//	        int mid = low + (high - low) / 2;
-//	        LocalDateTime current = entries.get(mid).start;
-////	        System.out.println("" + current + " - " + timestamp);
-////	        System.out.println(!current.isAfter(timestamp));
-//
-//	        if (!current.isAfter(timestamp)) {
-//	            resultIndex = mid;
-//	            high = mid - 1;
-//	        } else {
-//	            low = mid + 1;
-//	        }
-//	    }
-//	    return resultIndex;
-//	}
 	
 	private List<FrontEntry> beforeSearchHelper(BinarySearchTreeMap<TimeButComparable, FrontEntry> entries, LocalDateTime before, int num) {
 		if (entries == null || entries.isEmpty()) {
