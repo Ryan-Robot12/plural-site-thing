@@ -10,9 +10,6 @@ import core.Alter;
 import data.FrontEntry;
 import data.TimeButComparable;
 import edu.ncsu.csc316.dsa.Position;
-import edu.ncsu.csc316.dsa.map.Map.Entry;
-import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
-import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
 
 /**
  * Class for managing front history. Goals
@@ -24,13 +21,12 @@ import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
  * TODO: allow multiple entries at same timestamp
  */
 public class FrontHistoryManager {
-	// NOTE: Entry<K, V> is from the DataStructures.jar file
-	// while Map.Entry<K, V> is from java.util
-	// I hate it too, but I don't trust my hash maps enough c:
+//	private Map<Alter, BinarySearchTreeMap<TimeButComparable, List<FrontEntry>>> frontHistory;
+	// List<FrontEntry> will be sorted oldest -> most recent
+	// but reversed() when passing to the user
 	/**
 	 * Map of alters to a list of their front entries
 	 */
-//	private Map<Alter, BinarySearchTreeMap<TimeButComparable, List<FrontEntry>>> frontHistory;
 	private Map<Alter, List<FrontEntry>> frontHistory;
 	// TODO: maybe just switch to Map<Alter, List<FrontEntry>> lmao
 	/**
@@ -116,40 +112,34 @@ public class FrontHistoryManager {
 		return entries == null ? new ArrayList<FrontEntry>() : entries.reversed();
 	}
 	
-	private List<FrontEntry> beforeSearchHelper(BinarySearchTreeMap<TimeButComparable, FrontEntry> entries, LocalDateTime before, int num) {
-		if (entries == null || entries.isEmpty()) {
-			return new ArrayList<FrontEntry>();
-		}
+	private List<FrontEntry> beforeSearchHelper(List<FrontEntry> entries, LocalDateTime before) {
 		// list of matches
-		List<FrontEntry> matches = new ArrayList<FrontEntry>();
-		// cursor as we navigate through the tree
-		Position<Entry<TimeButComparable, FrontEntry>> cursor = entries.lookUp(entries.root(), new TimeButComparable(before));
-		// if the cursor is NOT a sentinel, AND the message the cursor points to is before the requested timestamp
-		if (cursor.getElement() != null && !cursor.getElement().getValue().start.isAfter(before)) {
-			// add the message
-			matches.addLast(cursor.getElement().getValue());
+		List<FrontEntry> empty = new ArrayList<FrontEntry>();
+		if (entries == null || entries.isEmpty()) {
+			return empty;
 		}
-		// this loop breaks the second one of two things happens:
-		// one, we have enough messages that match the criteria
-		// two, there are no more messages before the given timestamp (I THINK lmao)
-		while (matches.size() < num) {
-			// get the predecessor of the current cursor pos
-			Position<Entry<TimeButComparable, FrontEntry>> entryToAdd = entries.inorderPredecessor(cursor);
-			// if its null, there are no more messages
-			if (entryToAdd == null) {
-				// and we can duck out
-				return matches;
-			}
-			// if the position is NOT a sentinel and has NOT been deleted (it shouldn't be here if it is, but sue me)
-			if (entryToAdd.getElement() != null && !entryToAdd.getElement().getValue().isDeleted()) {
-				// add it to the list of matches
-				matches.addLast(entryToAdd.getElement().getValue());
-			}
-			// update the cursor
-			cursor = entryToAdd;
-		}
+		int low = 0;
+        int high = entries.size() - 1;
+        int resultIndex = -1;
+
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            LocalDateTime current = entries.get(mid).start;
+
+            if (!current.isAfter(before)) {
+                resultIndex = mid; // Valid candidate; check if a later one also qualifies
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        if (resultIndex < 0) {
+        	return empty;
+        }
+
+//        return resultIndex;
 		// return the list of matches
-		return matches;
+		return entries.subList(resultIndex, entries.size() - 1).reversed();
 	}
 	
 	/**
@@ -161,51 +151,45 @@ public class FrontHistoryManager {
 	 * 
 	 * TODO: idea, paginate and do another search for entries before the timestamp of the last entry on the previous page c:
 	 */
-	public List<FrontEntry> getFrontHistoryBefore(Alter alter, LocalDateTime before, int num) {
+	public List<FrontEntry> getFrontHistoryBefore(Alter alter, LocalDateTime before) {
 		// if there are no messages or the caller doesnt want messages for some reason
 		// or if this chat is deleted
-		if (num <= 0 || frontHistory.isEmpty()) {
+		if (frontHistory.isEmpty()) {
 			// do nothing
 			return new ArrayList<FrontEntry>();
 		}
 //		BinarySearchTreeMap<TimeButComparable, FrontEntry> entries = frontHistory.get(alter);
-		return beforeSearchHelper(frontHistory.get(alter), before, num);
+		return beforeSearchHelper(frontHistory.get(alter), before);
 	}
 	
-	private List<FrontEntry> afterSearchHelper(BinarySearchTreeMap<TimeButComparable, FrontEntry> entries, LocalDateTime after, int num) {
-		if (entries == null || entries.isEmpty()) {
-			return new ArrayList<FrontEntry>();
-		}
+	private List<FrontEntry> afterSearchHelper(List<FrontEntry> entries, LocalDateTime after) {
 		// list of matches
-		List<FrontEntry> matches = new ArrayList<FrontEntry>();
-		// cursor as we navigate through the tree
-		Position<Entry<TimeButComparable, FrontEntry>> cursor = entries.lookUp(entries.root(), new TimeButComparable(after));
-		// if the cursor is NOT a sentinel, AND the message the cursor points to is after the requested timestamp
-		if (cursor.getElement() != null && !cursor.getElement().getValue().start.isBefore(after)) {
-			// add the message
-			matches.addLast(cursor.getElement().getValue());
+		List<FrontEntry> empty = new ArrayList<FrontEntry>();
+		if (entries == null || entries.isEmpty()) {
+			return empty;
 		}
-		// this loop breaks the second one of two things happens:
-		// one, we have enough messages that match the criteria
-		// two, there are no more messages after the given timestamp (I THINK lmao)
-		while (matches.size() < num) {
-			// get the predecessor of the current cursor pos
-			Position<Entry<TimeButComparable, FrontEntry>> entryToAdd = entries.inorderSuccessor(cursor);
-			// if its null, there are no more messages
-			if (entryToAdd == null) {
-				// and we can duck out
-				return matches.reversed();
-			}
-			// if the position is NOT a sentinel and has NOT been deleted (it shouldn't be here if it is, but sue me)
-			if (entryToAdd.getElement() != null && !entryToAdd.getElement().getValue().isDeleted()) {
-				// add it to the list of matches
-				matches.addLast(entryToAdd.getElement().getValue());
-			}
-			// update the cursor
-			cursor = entryToAdd;
-		}
+		int low = 0;
+        int high = entries.size() - 1;
+        int resultIndex = -1;
+
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+            LocalDateTime current = entries.get(mid).start;
+
+            if (!current.isBefore(after)) {
+                resultIndex = mid; // Valid candidate; check if a later one also qualifies
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        if (resultIndex < 0) {
+        	return empty;
+        }
+
+//        return resultIndex;
 		// return the list of matches
-		return matches.reversed();
+		return entries.subList(0, resultIndex + 1).reversed();
 	}
 
 	/**
@@ -217,14 +201,14 @@ public class FrontHistoryManager {
 	 * 
 	 * TODO: idea, paginate and do another search for entries before the timestamp of the last entry on the previous page c:
 	 */
-	public List<FrontEntry> getFrontHistoryAfter(Alter alter, LocalDateTime after, int num) {
+	public List<FrontEntry> getFrontHistoryAfter(Alter alter, LocalDateTime after) {
 		// if there are no messages or the caller doesnt want messages for some reason
 		// or this chat is deleted
-		if (num <= 0 || frontHistory.isEmpty()) {
+		if (frontHistory.isEmpty()) {
 			// do nothing
 			return new ArrayList<FrontEntry>();
 		}
-		return afterSearchHelper(frontHistory.get(alter), after, num);
+		return afterSearchHelper(frontHistory.get(alter), after);
 	}
 	
 	/**
@@ -240,9 +224,9 @@ public class FrontHistoryManager {
 			return allEntries;
 		}
 		// yeah two different entry types i hate this too dont worry
-		for (Map.Entry<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> entry : frontHistory.entrySet()) {
+		for (Map.Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
 			Alter alter = entry.getKey();
-			List<FrontEntry> entriesBefore = beforeSearchHelper(entry.getValue(), before, entry.getValue().size());
+			List<FrontEntry> entriesBefore = beforeSearchHelper(entry.getValue(), before);
 			if (!entriesBefore.isEmpty()) {
 				allEntries.put(alter, entriesBefore);
 			}
@@ -265,7 +249,7 @@ public class FrontHistoryManager {
 		// yeah two different entry types i hate this too dont worry
 		for (Map.Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
 			Alter alter = entry.getKey();
-			List<FrontEntry> entriesBefore = afterSearchHelper(entry.getValue(), after, entry.getValue().size());
+			List<FrontEntry> entriesBefore = afterSearchHelper(entry.getValue(), after);
 			if (!entriesBefore.isEmpty()) {
 				allEntries.put(alter, entriesBefore);
 			}

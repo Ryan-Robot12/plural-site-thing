@@ -39,7 +39,7 @@ class FrontManagerTest {
 		assertTrue(manager.removeAlterFromFront(alter1));
 		assertFalse(manager.removeAlterFromFront(alter1));
 		
-		Iterator<FrontEntry> iter = manager.getFrontHistoryList(alter1).iterator();
+		Iterator<FrontEntry> iter = manager.getFrontHistory(alter1).iterator();
 		assertTrue(iter.hasNext());
 		FrontEntry val = iter.next();
 		assertEquals("switch1", val.note);
@@ -110,7 +110,7 @@ class FrontManagerTest {
 //			System.out.println(e);
 //		}
 //		assertEquals(4, entries.size());
-		iter = manager.getFrontHistoryList(alter1).iterator();
+		iter = manager.getFrontHistory(alter1).iterator();
 		assertTrue(iter.hasNext());
 		val = iter.next();
 		assertEquals("1->cofront", val.note);
@@ -172,7 +172,7 @@ class FrontManagerTest {
 		 * as separate entries, in that order in the search list
 		 */
 		// sanity check:
-		Iterator<FrontEntry> iter = manager.getFrontHistoryList(alter1).iterator();
+		Iterator<FrontEntry> iter = manager.getFrontHistory(alter1).iterator();
 		assertTrue(iter.hasNext());
 		assertEquals("1->cofront", iter.next().note);
 		assertTrue(iter.hasNext());
