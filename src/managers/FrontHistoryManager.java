@@ -30,39 +30,56 @@ public class FrontHistoryManager {
 	/**
 	 * Map of alters to a list of their front entries
 	 */
-	private Map<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> frontHistory;
+//	private Map<Alter, BinarySearchTreeMap<TimeButComparable, List<FrontEntry>>> frontHistory;
+	private Map<Alter, List<FrontEntry>> frontHistory;
+	// TODO: maybe just switch to Map<Alter, List<FrontEntry>> lmao
+	/**
+	 * data structure thinking:
+	 * searching for note content+front type will always be slow (O(n))
+	 * arraylist:
+	 * 	pros: amortized addLast is efficient (O(1)). simple. efficient (O(logn)) search time (binary search for dates/IDs)
+	 *  cons: expensive (O(n)) remove operations
+	 * java's doubly linked list:
+	 * 	pros: very efficient (O(1)) add/remove first/last. 
+	 * 	cons: inefficient (O(n)) search/remove/add to the middle due to iterating over all elements to get there
+	 * positional list: pros:
+	 * 	each frontentry can keep track of own position. very efficient add/remove (O(1)). can also use map to keep track of positions.
+	 * 	cons: inefficient searching/cataloguing by time ((O(n))
+	 * search tree map:
+	 * 	pros: efficient (O(logn)) add/remove/search
+	 * 	cons: memory usage, and i dont like having map -> map -> list instead of just a map -> list for example
+	 */
+	// i think i just do arraylist
 	
 	/**
 	 * Constructs a new front history manager with a blank map of entries
 	 */
 	public FrontHistoryManager() {
-		this(new HashMap<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>>());
+//		this(new HashMap<Alter, BinarySearchTreeMap<TimeButComparable, List<FrontEntry>>>());
+		this(new HashMap<Alter, List<FrontEntry>>());
 	}
 	
 	/**
 	 * Constructs a new front history manager with an initial map of entries
 	 * @param initialEntries initial map of alter:list of front entries
 	 */
-	public FrontHistoryManager(Map<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> initialEntries) {
+//	public FrontHistoryManager(Map<Alter, BinarySearchTreeMap<TimeButComparable, List<FrontEntry>>> initialEntries) {
+	public FrontHistoryManager(Map<Alter, List<FrontEntry>> initialEntries) {
 		this.frontHistory = initialEntries;
 	}
 	
 	/**
 	 * Removes a given entry from the alter's map of entries
 	 * @param entry entry to remove
-	 * @return True if the removal was successful, false if either: the removed entry != the given entry, or the entry was not in the given alter's map
+	 * @return True if the removal was successful, false if either: the removed entry != the given entry, or the entry was not in the given alter's list
 	 */
 	public boolean removeEntry(FrontEntry entry) {
-		BinarySearchTreeMap<TimeButComparable, FrontEntry> toRemoveFrom = frontHistory.get(entry.alter);
+//		BinarySearchTreeMap<TimeButComparable, List<FrontEntry>> toRemoveFromMap = frontHistory.get(entry.alter);
+		List<FrontEntry> toRemoveFrom = frontHistory.get(entry.alter);
 		if (toRemoveFrom == null) {
 			return false;
 		}
-		FrontEntry removed = toRemoveFrom.remove(new TimeButComparable(entry.start));
-		if (!removed.equals(entry)) {
-			toRemoveFrom.put(new TimeButComparable(removed.start), removed);
-			return false;
-		}
-		return removed != null;
+		return toRemoveFrom.remove(entry);
 	}
 
 	/**
@@ -70,20 +87,21 @@ public class FrontHistoryManager {
 	 * @param entry entry to add
 	 */
 	public void addEntry(FrontEntry entry) {
-		BinarySearchTreeMap<TimeButComparable, FrontEntry> alterEntries = frontHistory.get(entry.alter);
+//		BinarySearchTreeMap<TimeButComparable, List<FrontEntry>> alterEntries = frontHistory.get(entry.alter);
+		List<FrontEntry> alterEntries = frontHistory.get(entry.alter);
 		if (alterEntries == null) {
-			alterEntries = new RedBlackTreeMap<TimeButComparable, FrontEntry>();
+			alterEntries = new ArrayList<FrontEntry>();
 			frontHistory.put(entry.alter, alterEntries);
 			alterEntries = frontHistory.get(entry.alter);
 		}
-		alterEntries.put(new TimeButComparable(entry.start), entry);
+		alterEntries.addLast(entry);
 	}
 	
 	/**
 	 * Gets and returns all front history entries
 	 * @return a Map of alter:map of front entries sorted by *start* timestamp
 	 */
-	public Map<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> getAllFrontHistory() {
+	public Map<Alter, List<FrontEntry>> getAllFrontHistory() {
 		return frontHistory;
 	}
 
@@ -92,19 +110,10 @@ public class FrontHistoryManager {
 	 * @param alter alter to get history for
 	 * @return BinarySearchTreeMap[TimeButComparable, FrontEntry] of entries from the given alter. Can be empty
 	 */
-	public BinarySearchTreeMap<TimeButComparable, FrontEntry> getFrontHistory(Alter alter) {
-		BinarySearchTreeMap<TimeButComparable, FrontEntry> entries = frontHistory.get(alter);
+	public List<FrontEntry> getFrontHistory(Alter alter) {
+		List<FrontEntry> entries = frontHistory.get(alter);
 //		System.out.println("alter: " + alter + " numEntries=" + entries.size());
-		return entries == null ? new RedBlackTreeMap<TimeButComparable, FrontEntry>() : entries;
-	}
-	
-	public List<FrontEntry> getFrontHistoryList(Alter alter) {
-		List<FrontEntry> list = new ArrayList<FrontEntry>();
-		BinarySearchTreeMap<TimeButComparable, FrontEntry> entries = getFrontHistory(alter);
-		for (Entry<TimeButComparable, FrontEntry> entry : entries.entrySet()) {
-			list.addLast(entry.getValue());
-		}
-		return list.reversed();
+		return entries == null ? new ArrayList<FrontEntry>() : entries.reversed();
 	}
 	
 	private List<FrontEntry> beforeSearchHelper(BinarySearchTreeMap<TimeButComparable, FrontEntry> entries, LocalDateTime before, int num) {
@@ -254,7 +263,7 @@ public class FrontHistoryManager {
 			return allEntries;
 		}
 		// yeah two different entry types i hate this too dont worry
-		for (Map.Entry<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> entry : frontHistory.entrySet()) {
+		for (Map.Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
 			Alter alter = entry.getKey();
 			List<FrontEntry> entriesBefore = afterSearchHelper(entry.getValue(), after, entry.getValue().size());
 			if (!entriesBefore.isEmpty()) {
