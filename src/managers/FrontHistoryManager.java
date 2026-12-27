@@ -17,9 +17,11 @@ import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
 /**
  * Class for managing front history. Goals
  * view front history (done, easy)
- * edit front history entries 
- * delete front history entries
+ * edit front history entries
+ * delete front history entries (done, easyish)
  * search (by alter, front type, date/time, note content)
+ * 
+ * TODO: allow multiple entries at same timestamp
  */
 public class FrontHistoryManager {
 	// NOTE: Entry<K, V> is from the DataStructures.jar file
@@ -43,6 +45,24 @@ public class FrontHistoryManager {
 	 */
 	public FrontHistoryManager(Map<Alter, BinarySearchTreeMap<TimeButComparable, FrontEntry>> initialEntries) {
 		this.frontHistory = initialEntries;
+	}
+	
+	/**
+	 * Removes a given entry from the alter's map of entries
+	 * @param entry entry to remove
+	 * @return True if the removal was successful, false if either: the removed entry != the given entry, or the entry was not in the given alter's map
+	 */
+	public boolean removeEntry(FrontEntry entry) {
+		BinarySearchTreeMap<TimeButComparable, FrontEntry> toRemoveFrom = frontHistory.get(entry.alter);
+		if (toRemoveFrom == null) {
+			return false;
+		}
+		FrontEntry removed = toRemoveFrom.remove(new TimeButComparable(entry.start));
+		if (!removed.equals(entry)) {
+			toRemoveFrom.put(new TimeButComparable(removed.start), removed);
+			return false;
+		}
+		return removed != null;
 	}
 
 	/**

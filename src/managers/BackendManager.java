@@ -5,7 +5,7 @@ import core.Journal;
 public class BackendManager {
 
 	private GroupManager groupManager;
-	private AlterManager alterManager;
+	private SystemManager alterManager;
 	private GenderManager genderManager;
 	private RoleManager roleManager;
 	private FrontManager frontManager;

@@ -1,6 +1,7 @@
 package data;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 import core.Alter;
 
@@ -92,5 +93,23 @@ public class FrontEntry {
 	@Override
 	public String toString() {
 		return this.getClass().getSimpleName() + "<alter=" + this.alter + ", type=" + this.typeString() + ", note=" + this.note + ", start=" + this.start + ">";
+	}
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(alter, end, Boolean.valueOf(isDeleted), note, start, type);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		FrontEntry other = (FrontEntry) obj;
+		return Objects.equals(alter, other.alter) && Objects.equals(end, other.end) && isDeleted == other.isDeleted
+				&& Objects.equals(note, other.note) && Objects.equals(start, other.start) && type == other.type;
 	}
 }
