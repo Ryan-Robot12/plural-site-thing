@@ -27,6 +27,7 @@ public class Chat {
 	private int id;
 	private int currentSearchIndex = -1;
 	private int numDeletedMessages = 0;
+	private boolean reversed = false;
 	
 	// TODO: add support for multiple alters
 

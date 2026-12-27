@@ -2,6 +2,7 @@ package managers;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -25,7 +26,7 @@ class ChatManagerTest {
 		}
 	}
 
-//	@Test
+	@Test
 	void testEmpty() {
 		ChatManager manager = new ChatManager();
 		Alter alter1 = new Alter("abc", "123");
@@ -54,7 +55,7 @@ class ChatManagerTest {
 		assertFalse(manager.archiveChat(null));
 	}
 	
-//	@Test
+	@Test
 	void testSimpleChatting() {
 		ChatManager manager = new ChatManager();
 
@@ -89,7 +90,7 @@ class ChatManagerTest {
 		assertTrue(manager.deleteChat(newChat));
 	}
 	
-//	@Test
+	@Test
 	void testDeleteLogics() {
 		ChatManager manager = new ChatManager();
 
@@ -121,7 +122,7 @@ class ChatManagerTest {
 		assertFalse(chats.hasNext());
 	}
 	
-//	@Test
+	@Test
 	void testArchive() {
 		ChatManager manager = new ChatManager();
 
@@ -162,30 +163,33 @@ class ChatManagerTest {
 		Alter alter2 = new Alter("def", "456");
 		Alter alter3 = new Alter("ghi", "789");
 		
-		Chat c12 = new Chat(alter1, alter2, 0);
-		Chat c13 = new Chat(alter1, alter3, 1);
-		Chat c23 = new Chat(alter2, alter3, 2);
-		
-		c12.sendMessage(alter1, "first in 12", null);
+		List<ChatMessage> c12Messages = new LinkedList<ChatMessage>();
+		c12Messages.addLast(new ChatMessage(alter1, LocalDateTime.now(), 0, "first in 12", null));
 		wait(50);
-		c12.sendMessage(alter2, "second in 12", null);
+		c12Messages.addLast(new ChatMessage(alter2, LocalDateTime.now(), 1, "second in 12", null));
 		wait(50);
-		c12.sendMessage(alter1, "third in 12", null);
+		c12Messages.addLast(new ChatMessage(alter1, LocalDateTime.now(), 2, "third in 12", null));
 		wait(50);
 		
-		c13.sendMessage(alter3, "first in 13", null);
+		List<ChatMessage> c13Messages = new LinkedList<ChatMessage>();
+		c13Messages.addLast(new ChatMessage(alter3, LocalDateTime.now(), 0, "first in 13", null));
 		wait(50);
-		c13.sendMessage(alter1, "second in 13", null);
+		c13Messages.addLast(new ChatMessage(alter1, LocalDateTime.now(), 1, "second in 13", null));
 		wait(50);
-		c13.sendMessage(alter3, "third in 12", null);
+		c13Messages.addLast(new ChatMessage(alter3, LocalDateTime.now(), 2, "third in 13", null));
 		wait(50);
 		
-		c23.sendMessage(alter2, "first in 23", null);
+		List<ChatMessage> c23Messages = new LinkedList<ChatMessage>();
+		c23Messages.addLast(new ChatMessage(alter2, LocalDateTime.now(), 0, "first in 23", null));
 		wait(50);
-		c23.sendMessage(alter3, "second in 23", null);
+		c23Messages.addLast(new ChatMessage(alter3, LocalDateTime.now(), 1, "second in 23", null));
 		wait(50);
-		c23.sendMessage(alter2, "third in 23", null);
+		c23Messages.addLast(new ChatMessage(alter2, LocalDateTime.now(), 2, "third in 23", null));
 		wait(50);
+		
+		Chat c12 = new Chat(alter1, alter2, c12Messages, false, 0);
+		Chat c13 = new Chat(alter1, alter3, c13Messages, false, 1);
+		Chat c23 = new Chat(alter2, alter3, c23Messages, false, 2);
 		
 		List<Chat> initialChats = new LinkedList<Chat>();
 		initialChats.addLast(c12);
@@ -206,28 +210,28 @@ class ChatManagerTest {
 		assertFalse(chats.hasNext());
 		
 		Chat checkC12 = manager.getChat(alter1, alter2);
-		List<ChatMessage> c12Messages = checkC12.getLatestMessages(5);
-		assertEquals(3, c12Messages.size());
+		List<ChatMessage> c12MessagesCheck = checkC12.getLatestMessages(5);
+		assertEquals(3, c12MessagesCheck.size());
 		
-		assertEquals("first in 12", c12Messages.get(0).getContent());
-		assertEquals("second in 12", c12Messages.get(1).getContent());
-		assertEquals("third in 12", c12Messages.get(2).getContent());
+		assertEquals("third in 12", c12MessagesCheck.get(0).getContent());
+		assertEquals("second in 12", c12MessagesCheck.get(1).getContent());
+		assertEquals("first in 12", c12MessagesCheck.get(2).getContent());
 		
-		Chat checkC13 = manager.getChat(alter1, alter2);
-		List<ChatMessage> c13Messages = checkC13.getLatestMessages(5);
-		assertEquals(3, c13Messages.size());
+		Chat checkC13 = manager.getChat(alter1, alter3);
+		List<ChatMessage> c13MessagesCheck = checkC13.getLatestMessages(5);
+		assertEquals(3, c13MessagesCheck.size());
 		
-		assertEquals("first in 13", c13Messages.get(0).getContent());
-		assertEquals("second in 13", c13Messages.get(1).getContent());
-		assertEquals("third in 13", c13Messages.get(2).getContent());
+		assertEquals("third in 13", c13MessagesCheck.get(0).getContent());
+		assertEquals("second in 13", c13MessagesCheck.get(1).getContent());
+		assertEquals("first in 13", c13MessagesCheck.get(2).getContent());
 		
-		Chat checkC23 = manager.getChat(alter1, alter2);
-		List<ChatMessage> c23Messages = checkC23.getLatestMessages(5);
-		assertEquals(3, c23Messages.size());
+		Chat checkC23 = manager.getChat(alter2, alter3);
+		List<ChatMessage> c23MessagesCheck = checkC23.getLatestMessages(5);
+		assertEquals(3, c23MessagesCheck.size());
 		
-		assertEquals("first in 23", c23Messages.get(0).getContent());
-		assertEquals("second in 23", c23Messages.get(1).getContent());
-		assertEquals("third in 23", c23Messages.get(2).getContent());
+		assertEquals("third in 23", c23MessagesCheck.get(0).getContent());
+		assertEquals("second in 23", c23MessagesCheck.get(1).getContent());
+		assertEquals("first in 23", c23MessagesCheck.get(2).getContent());
 	}
 	
 	// i didnt forget to implement hashCode() for hash maps

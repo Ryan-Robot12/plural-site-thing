@@ -30,6 +30,8 @@ public class ChatManager {
 		this.vertices = new HashMap<Alter, Graph.Vertex<Alter>>();
 		// for each chat in the initial list
 		for (Chat chat : initialChats) {
+//			System.out.println("first: " + chat.getFirstAlter());
+//			System.out.println("second: " + chat.getSecondAlter());
 			Graph.Vertex<Alter> firstVertex = vertices.get(chat.getFirstAlter());
 			Graph.Vertex<Alter> secondVertex = vertices.get(chat.getSecondAlter());
 			// if the alter hasn't been added to the graph
@@ -38,14 +40,15 @@ public class ChatManager {
 				firstVertex = chats.insertVertex(chat.getFirstAlter());
 				// insert it into the map
 				vertices.put(chat.getFirstAlter(), firstVertex);
-				System.out.println("added first alter: " + chat.getFirstAlter());
+//				System.out.println("added first alter: " + chat.getFirstAlter());
 			}
 			if (secondVertex == null) {
 				// insert the alter into the graph
 				secondVertex = chats.insertVertex(chat.getSecondAlter());
+				// i be stupid as hell sometimes \_(._.)_/
 				// insert it into the map
-				vertices.put(chat.getFirstAlter(), secondVertex);
-				System.out.println("added second alter: " + chat.getSecondAlter());
+				vertices.put(chat.getSecondAlter(), secondVertex);
+//				System.out.println("added second alter: " + chat.getSecondAlter());
 			}
 			// add the chat to the graph
 			// since this graph is undirected, it will show up when you do .outgoingEdges() for both vertices (alters)

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import data.JournalEntry;
 import data.Attachment;
@@ -259,17 +260,20 @@ public class Alter {
 	}
 	
 	@Override
-	public boolean equals(Object o) {
-		if (!(o instanceof Alter) || o == null) {
-			return false;
-		}
-		Alter other = (Alter)o;
-		return other.getSystemID().equals(this.getSystemID()) && other.getAlterID().equals(this.getAlterID());
-	}
-	
-	@Override
 	public int hashCode() {
-		return this.getSystemID().hashCode() * this.getAlterID().hashCode() * 109345121;
+		return Objects.hash(alterID, systemID);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Alter other = (Alter) obj;
+		return Objects.equals(alterID, other.alterID) && Objects.equals(systemID, other.systemID);
 	}
 	
 	@Override
