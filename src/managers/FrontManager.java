@@ -160,4 +160,13 @@ public class FrontManager {
 	public Map<Alter, List<FrontEntry>> getAllFrontHistoryAfter(LocalDateTime timestamp) {
 		return historyManager.getAllFrontHistoryAfter(timestamp);
 	}
+
+	/**
+	 * Removes a given entry from the alter's map of entries
+	 * @param entry entry to remove
+	 * @return True if the removal was successful, false if the entry was not in the given alter's list
+	 */
+	public boolean removeEntry(FrontEntry entry) {
+		return historyManager.removeEntry(entry);
+	}
 }

@@ -67,9 +67,12 @@ public class FrontHistoryManager {
 	/**
 	 * Removes a given entry from the alter's map of entries
 	 * @param entry entry to remove
-	 * @return True if the removal was successful, false if either: the removed entry != the given entry, or the entry was not in the given alter's list
+	 * @return True if the removal was successful, false if the entry was not in the given alter's list
 	 */
 	public boolean removeEntry(FrontEntry entry) {
+		if (entry == null) {
+			return false;
+		}
 //		BinarySearchTreeMap<TimeButComparable, List<FrontEntry>> toRemoveFromMap = frontHistory.get(entry.alter);
 		List<FrontEntry> toRemoveFrom = frontHistory.get(entry.alter);
 		if (toRemoveFrom == null) {
@@ -139,7 +142,7 @@ public class FrontHistoryManager {
 
 //        return resultIndex;
 		// return the list of matches
-		return entries.subList(resultIndex, entries.size() - 1).reversed();
+		return entries.subList(0, resultIndex + 1).reversed();
 	}
 	
 	/**
@@ -189,7 +192,8 @@ public class FrontHistoryManager {
 
 //        return resultIndex;
 		// return the list of matches
-		return entries.subList(0, resultIndex + 1).reversed();
+        //		return entries.subList(resultIndex, entries.size() - 1).reversed();
+		return entries.subList(resultIndex, entries.size()).reversed();
 	}
 
 	/**

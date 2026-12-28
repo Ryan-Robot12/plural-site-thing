@@ -104,6 +104,7 @@ class FrontManagerTest {
 		assertNull(manager.getCurrentFrontStatus(alter2));
 		assertNull(manager.getCurrentFrontStatus(alter3));
 		assertNull(manager.getCurrentFrontStatus(alter4));
+		assertNull(manager.getCurrentFrontStatus(alter5));
 		
 //		List<FrontEntry> entries = manager.getFrontHistoryList(alter1);
 //		for (FrontEntry e : entries) {
@@ -227,4 +228,57 @@ class FrontManagerTest {
 		assertEquals(1, entries.size());
 		assertEquals("1->cofront", entries.get(0).note);
 	}
+	
+	@Test
+	void testDeleteEntry() {
+		FrontManager manager = new FrontManager();
+		Alter alter1 = new Alter("abc", "123");
+		Alter alter2 = new Alter("def", "456");
+		Alter alter3 = new Alter("ghi", "789");
+		Alter alter4 = new Alter("jkl", "012");
+		Alter alter5 = new Alter("mno", "345");
+		assertTrue(manager.getAllFrontHistoryBefore(LocalDateTime.now()).isEmpty());
+		assertTrue(manager.getAllFrontHistoryAfter(LocalDateTime.now()).isEmpty());
+		
+		LocalDateTime t1 = LocalDateTime.now();
+		wait(20);
+		manager.addAlterToFront(alter1, FrontStatus.FRONTING, "1->front");
+		wait(20);
+		LocalDateTime t2 = LocalDateTime.now();
+		wait(20);
+		manager.addAlterToFront(alter2, FrontStatus.PASSIVE_INFLUENCE, "2->passive");
+		wait(20);
+		LocalDateTime t3 = LocalDateTime.now();
+		wait(20);
+		manager.addAlterToFront(alter3, FrontStatus.COCON, "3->cocon");
+		manager.removeAlterFromFront(alter1);
+		wait(20);
+		LocalDateTime t4 = LocalDateTime.now();
+		wait(20);
+		manager.addAlterToFront(alter1, FrontStatus.COFRONTING, "1->cofront");
+		wait(20);
+		LocalDateTime t5 = LocalDateTime.now();
+		wait(20);
+		manager.removeAlterFromFront(alter1);
+		manager.removeAlterFromFront(alter2);
+		manager.removeAlterFromFront(alter3);
+		
+		assertFalse(manager.removeEntry(null));
+		FrontEntry doesntExist = new FrontEntry(alter4, FrontStatus.COCON, "does not exist");
+		assertFalse(manager.removeEntry(doesntExist));
+		
+		List<FrontEntry> entries = manager.getFrontHistoryBefore(alter1, t5);
+		assertEquals(2, entries.size());
+		assertEquals("1->cofront", entries.get(0).note);
+		assertEquals("1->front", entries.get(1).note);
+		
+		manager.removeEntry(entries.get(0));
+		
+		entries = manager.getFrontHistoryBefore(alter1, t5);
+		assertEquals(1, entries.size());
+		assertEquals("1->front", entries.get(0).note);
+
+		doesntExist = new FrontEntry(alter1, FrontStatus.FRONTING, "does not exist");
+		assertFalse(manager.removeEntry(doesntExist));
+}
 }
