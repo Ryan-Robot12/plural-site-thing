@@ -64,7 +64,7 @@ public class ThreadedSearchingTest {
 				return matches;
 			}
 			
-			int numThreads = Math.max(alterEntries.size() / 80, 4);
+			int numThreads = Math.min(alterEntries.size() / 80, 4);
 			this.setNumThreadsWorking(numThreads);
 
 			List<List<FrontEntry>> chunks = partitionEvenly(alterEntries, numThreads);

@@ -169,4 +169,8 @@ public class FrontManager {
 	public boolean removeEntry(FrontEntry entry) {
 		return historyManager.removeEntry(entry);
 	}
+	
+	public List<FrontEntry> searchByType(Alter alter, FrontStatus type) {
+		return historyManager.searchByType(alter, type);
+	}
 }

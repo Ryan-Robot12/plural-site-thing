@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -35,8 +36,8 @@ public class FrontHistoryManager {
 	 * Map of alters to a list of their front entries
 	 */
 	private Map<Alter, List<FrontEntry>> frontHistory;
-	private boolean isProcessing = false;
-	private final Lock processingLock = new ReentrantLock();
+	private int numThreadsWorking = 0;
+	private final Lock numThreadsWorkingLock = new ReentrantLock();
 	
 	/**
 	 * data structure thinking:
@@ -270,17 +271,30 @@ public class FrontHistoryManager {
 		return allEntries;
 	}
 	
-	public boolean isProcessing() {
-		processingLock.lock();
-		boolean val = this.isProcessing;
-		processingLock.unlock();
-		return val;
+	public boolean isWorking() {
+		numThreadsWorkingLock.lock();
+		boolean isProcessing = this.numThreadsWorking > 0;
+		numThreadsWorkingLock.unlock();
+		return isProcessing;
 	}
 	
-	private void setProcessing(boolean isProcessing) {
-		processingLock.lock();
-		this.isProcessing = isProcessing;
-		processingLock.unlock();
+	private void addNumWorkingThreads(int numThreads) {
+		numThreadsWorkingLock.lock();
+		this.numThreadsWorking += numThreads;
+		numThreadsWorkingLock.unlock();
+	}
+	
+	private void decrementThreadsWorking() {
+		numThreadsWorkingLock.lock();
+		this.numThreadsWorking--;
+		numThreadsWorkingLock.unlock();
+	}
+	
+	private int getNumWorkingThreads() {
+		numThreadsWorkingLock.lock();
+		int numWorking = this.numThreadsWorking;
+		numThreadsWorkingLock.unlock();
+		return numWorking;
 	}
 	
 //	private List<FrontEntry> getAllEntriesInList() {
@@ -312,23 +326,30 @@ public class FrontHistoryManager {
     }
 	
 	public List<FrontEntry> searchByType(Alter alter, FrontStatus type) {
-		List<FrontEntry> matches = new ArrayList<FrontEntry>();
 		List<FrontEntry> alterEntries = frontHistory.get(alter);
-
 		if (alterEntries == null) {
+			return new ArrayList<FrontEntry>();
+		}
+		int numThreads = Math.min(alterEntries.size() / 60, 4);
+		return this.searchByType(alterEntries, type, numThreads);
+	}
+	
+	private List<FrontEntry> searchByType(List<FrontEntry> entries, FrontStatus type, int numThreads) {
+		List<FrontEntry> matches = new ArrayList<FrontEntry>();
+
+		if (entries == null) {
 			return matches;
 		}
 		
-		setProcessing(true);
-		int numThreads = Math.max(alterEntries.size() / 80, 4);
+		this.addNumWorkingThreads(numThreads);
 
-		List<List<FrontEntry>> chunks = partitionEvenly(alterEntries, numThreads);
+		List<List<FrontEntry>> chunks = partitionEvenly(entries, numThreads);
 		List<Runnable> runnables = new ArrayList<Runnable>();
         List<FrontEntry> results = Collections.synchronizedList(new ArrayList<FrontEntry>());
         
         for (int i = 0; i < numThreads; i++) {
         	List<FrontEntry> toProcess = chunks.get(i);
-			runnables.addLast(() -> this.searchByTypeHelper(toProcess, type, results));
+			runnables.addLast(() -> this.searchByTypeWorker(toProcess, type, results));
 		}
 		
         ExecutorService executor = Executors.newFixedThreadPool(numThreads);
@@ -336,16 +357,16 @@ public class FrontHistoryManager {
         	executor.submit(runnables.get(i));
         }
         
-        setProcessing(false);
         return results;
 	}
 	
-	private void searchByTypeHelper(List<FrontEntry> listToCheck, FrontStatus type, List<FrontEntry> toAddTo) {
+	private void searchByTypeWorker(List<FrontEntry> listToCheck, FrontStatus type, List<FrontEntry> toAddTo) {
 		for (FrontEntry check : listToCheck) {
 			if (check.type.equals(type)) {
 				toAddTo.addLast(check);
 			}
 		}
+		decrementThreadsWorking();
 	}
 	
 	private int numEntries() {
@@ -356,8 +377,14 @@ public class FrontHistoryManager {
 		return sum;
 	}
 	
-//	public Map<Alter, List<FrontEntry>> searchByType(FrontStatus type) {
-//		int numThreads = Math.max(frontHistory.size() / 4, 2);
-//		ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-//	}
+	public Map<Alter, List<FrontEntry>> searchByType(FrontStatus type) {
+		Map<Alter, List<FrontEntry>> results = new HashMap<Alter, List<FrontEntry>>();
+		if (frontHistory.isEmpty() || numEntries() == 0) {
+			return results;
+		}
+		for (Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
+			results.put(entry.getKey(), this.searchByType(entry.getValue(), type, Math.min(entry.getValue().size() / 80, 4)));
+		}
+		return results;
+	}
 }
