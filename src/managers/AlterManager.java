@@ -8,6 +8,10 @@ import java.util.Map;
 import java.util.Set;
 
 import core.Alter;
+import core.Chat;
+import data.FrontEntry;
+import data.Relationship;
+import edu.ncsu.csc316.dsa.graph.Graph;
 
 /**
  * Class for managing a single system's alters and interactions
@@ -37,12 +41,32 @@ public class AlterManager {
 				new RelationshipManager(), new RoleManager());
 	}
 	
+	// TODO: allow for passing lists to all
+	/**
+	 * 
+	 * @param initialAlters
+	 * @param initialChats
+	 * @param frontStatuses
+	 * @param frontHistory
+	 * @param initialGenders
+	 * @param initialGroups
+	 * @param initialRelationships
+	 * @param initialRoles
+	 */
+	public AlterManager(List<Alter> initialAlters, List<Chat> initialChats, 
+							Map<Alter, FrontEntry> frontStatuses, Map<Alter, List<FrontEntry>> frontHistory, 
+							Map<String, Set<Alter>> initialGenders, Map<String, Set<Alter>> initialGroups,
+							Graph<Alter, Relationship> initialRelationships, Map<String, Set<Alter>> initialRoles) {
+		this(initialAlters, new ChatManager(initialChats), new FrontManager(frontStatuses, new FrontHistoryManager(frontHistory)), 
+				new GenderManager(initialGenders), new GroupManager(initialGroups), new RelationshipManager(initialRelationships), new RoleManager(initialRoles));
+	}
+	
 	/**
 	 * Constructs a new AlterManager with all of the given data:
 	 * @param initialAlters List of initial alters
 	 * @param chatManager Manager for chats between alters
 	 * @param frontManager Manager for current and past front entries
-	 * @param genderManager Manager for sorting by gender. TODO: maybe remove and just search?
+	 * @param genderManager Manager for sorting by gender.
 	 * @param groupManager Manager for alter groups
 	 * @param relationshipManager Manager for relationships between alters
 	 * @param roleManager Manager for alter roles
@@ -54,6 +78,12 @@ public class AlterManager {
 		for (Alter alter : initialAlters) {
 			alters.put(alter.getAlterID(), alter);
 		}
+		this.chatManager = chatManager;
+		this.frontManager = frontManager;
+		this.genderManager = genderManager;
+		this.groupManager = groupManager;
+		this.relationshipManager = relationshipManager;
+		this.roleManager = roleManager;
 	}
 	
 	// -----

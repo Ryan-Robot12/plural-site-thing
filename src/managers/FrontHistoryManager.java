@@ -2,12 +2,20 @@ package managers;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 import core.Alter;
 import data.FrontEntry;
+import data.FrontStatus;
 import data.TimeButComparable;
 import edu.ncsu.csc316.dsa.Position;
 
@@ -18,17 +26,18 @@ import edu.ncsu.csc316.dsa.Position;
  * delete front history entries (done, easyish)
  * search (by alter, front type, date/time, note content)
  * 
- * TODO: allow multiple entries at same timestamp
+ * TODO: rework to only load from file when called -> dump after
  */
 public class FrontHistoryManager {
-//	private Map<Alter, BinarySearchTreeMap<TimeButComparable, List<FrontEntry>>> frontHistory;
-	// List<FrontEntry> will be sorted oldest -> most recent
+	// List<FrontEntry> will be sorted oldest -> most recent (addLast is very efficient)
 	// but reversed() when passing to the user
 	/**
 	 * Map of alters to a list of their front entries
 	 */
 	private Map<Alter, List<FrontEntry>> frontHistory;
-	// TODO: maybe just switch to Map<Alter, List<FrontEntry>> lmao
+	private boolean isProcessing = false;
+	private final Lock processingLock = new ReentrantLock();
+	
 	/**
 	 * data structure thinking:
 	 * searching for note content+front type will always be slow (O(n))
@@ -260,4 +269,95 @@ public class FrontHistoryManager {
 		}
 		return allEntries;
 	}
+	
+	public boolean isProcessing() {
+		processingLock.lock();
+		boolean val = this.isProcessing;
+		processingLock.unlock();
+		return val;
+	}
+	
+	private void setProcessing(boolean isProcessing) {
+		processingLock.lock();
+		this.isProcessing = isProcessing;
+		processingLock.unlock();
+	}
+	
+//	private List<FrontEntry> getAllEntriesInList() {
+//		List<FrontEntry> items = Collections.synchronizedList(new ArrayList<FrontEntry>());
+//		for (List<FrontEntry> entries : this.frontHistory.values()) {
+//			items.addAll(entries);
+//		}
+//		return items;
+//	}
+	// the following code was written by Google's Gemini, I take no credit/blame for this:
+    private <T> List<List<T>> partitionEvenly(List<T> list, int maxChunks) {
+        int total = list.size();
+        int numChunks = Math.min(total, maxChunks);
+        int baseSize = total / numChunks;
+        int remainder = total % numChunks;
+
+        List<List<T>> chunks = new ArrayList<>(numChunks);
+        int start = 0;
+
+        for (int i = 0; i < numChunks; i++) {
+            int chunkSize = baseSize + (i < remainder ? 1 : 0);
+            int end = start + chunkSize;
+            // Copy into a new ArrayList so downstream mutation won't affect backing list/sublist views
+            chunks.add(new ArrayList<>(list.subList(start, end)));
+            start = end;
+        }
+
+        return chunks;
+    }
+	
+	public List<FrontEntry> searchByType(Alter alter, FrontStatus type) {
+		List<FrontEntry> matches = new ArrayList<FrontEntry>();
+		List<FrontEntry> alterEntries = frontHistory.get(alter);
+
+		if (alterEntries == null) {
+			return matches;
+		}
+		
+		setProcessing(true);
+		int numThreads = Math.max(alterEntries.size() / 80, 4);
+
+		List<List<FrontEntry>> chunks = partitionEvenly(alterEntries, numThreads);
+		List<Runnable> runnables = new ArrayList<Runnable>();
+        List<FrontEntry> results = Collections.synchronizedList(new ArrayList<FrontEntry>());
+        
+        for (int i = 0; i < numThreads; i++) {
+        	List<FrontEntry> toProcess = chunks.get(i);
+			runnables.addLast(() -> this.searchByTypeHelper(toProcess, type, results));
+		}
+		
+        ExecutorService executor = Executors.newFixedThreadPool(numThreads);
+        for (int i = 0; i < numThreads; i++) {
+        	executor.submit(runnables.get(i));
+        }
+        
+        setProcessing(false);
+        return results;
+	}
+	
+	private void searchByTypeHelper(List<FrontEntry> listToCheck, FrontStatus type, List<FrontEntry> toAddTo) {
+		for (FrontEntry check : listToCheck) {
+			if (check.type.equals(type)) {
+				toAddTo.addLast(check);
+			}
+		}
+	}
+	
+	private int numEntries() {
+		int sum = 0;
+		for (List<FrontEntry> entries : frontHistory.values()) {
+			sum += entries.size();
+		}
+		return sum;
+	}
+	
+//	public Map<Alter, List<FrontEntry>> searchByType(FrontStatus type) {
+//		int numThreads = Math.max(frontHistory.size() / 4, 2);
+//		ExecutorService executor = Executors.newFixedThreadPool(numThreads);
+//	}
 }
