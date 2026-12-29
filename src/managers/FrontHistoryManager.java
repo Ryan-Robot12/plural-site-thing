@@ -330,7 +330,8 @@ public class FrontHistoryManager {
 			return new ArrayList<FrontEntry>();
 		}
 
-        List<FrontEntry> results = Collections.synchronizedList(new ArrayList<FrontEntry>());
+//        List<FrontEntry> results = Collections.synchronizedList(new ArrayList<FrontEntry>());
+        List<FrontEntry> results = new ArrayList<FrontEntry>();
         
 		Runnable thread = () -> this.searchByTypeWorker(alterEntries, type, results);
 		
@@ -340,42 +341,14 @@ public class FrontHistoryManager {
 		this.incrementTypeThreadsWorking();
         return results;
     }
-	
-//	private List<FrontEntry> searchByType(List<FrontEntry> entries, FrontStatus type, int numThreads) {
-//		List<FrontEntry> matches = new ArrayList<FrontEntry>();
-//
-//		if (entries == null) {
-//			return matches;
-//		}
-//		
-//		this.addNumWorkingThreads(numThreads);
-//
-//		List<List<FrontEntry>> chunks = partitionEvenly(entries, numThreads);
-//		List<Runnable> runnables = new ArrayList<Runnable>();
-//        List<FrontEntry> results = Collections.synchronizedList(new ArrayList<FrontEntry>());
-//        
-//        for (int i = 0; i < numThreads; i++) {
-//        	List<FrontEntry> toProcess = chunks.get(i);
-//			runnables.addLast(() -> this.searchByTypeWorker(toProcess, type, results));
-//		}
-//		
-//        ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-//        for (int i = 0; i < numThreads; i++) {
-//        	executor.submit(runnables.get(i));
-//        }
-//        
-//        return results;
-//	}
-	
+
 	private void searchByTypeWorker(List<FrontEntry> listToCheck, FrontStatus type, List<FrontEntry> toAddTo) {
-//		System.out.println("worker thread working through " + listToCheck.size() + " entries, looking for " + type + " of fronting");
 		for (FrontEntry check : listToCheck) {
 			if (check.type.equals(type)) {
 				toAddTo.addLast(check);
 			}
 		}
 		this.decrementTypeThreadsWorking();
-//		System.out.println("worker thread done");
 	}
 	
 	private int numEntries() {

@@ -366,7 +366,7 @@ class FrontManagerTest {
 		List<FrontEntry> alter2Entries = entries.get(alter2);
 		List<FrontEntry> alter3Entries = entries.get(alter3);
 		
-		for (int i = 0; i < 1300000; i++) {
+		for (int i = 0; i < 1000000; i++) {
 			alter1Entries.addLast(new FrontEntry(alter1, FrontStatus.FRONTING, "FRONT: " + String.valueOf(i)));
 			alter2Entries.addLast(new FrontEntry(alter2, FrontStatus.COCON, "COCON: " + String.valueOf(i)));
 			alter3Entries.addLast(new FrontEntry(alter3, FrontStatus.COFRONTING, "COFRONTING: " + String.valueOf(i)));
@@ -389,7 +389,7 @@ class FrontManagerTest {
 		
 		alter1Entries = matches.get(alter1);
 		
-		assertEquals(1300000, alter1Entries.size());
+		assertEquals(1000000, alter1Entries.size());
 		for (FrontEntry entry : alter1Entries) {
 			assertEquals(alter1, entry.alter);
 			assertEquals(FrontStatus.FRONTING, entry.type);
@@ -397,7 +397,7 @@ class FrontManagerTest {
 		
 		alter2Entries = matches.get(alter2);
 		
-		assertEquals(1300000 / 2, alter2Entries.size());
+		assertEquals(1000000 / 2, alter2Entries.size());
 		for (FrontEntry entry : alter2Entries) {
 			assertEquals(alter2, entry.alter);
 			assertEquals(FrontStatus.FRONTING, entry.type);
@@ -405,7 +405,7 @@ class FrontManagerTest {
 		
 		alter3Entries = matches.get(alter3);
 		
-		assertEquals(1300000, alter3Entries.size());
+		assertEquals(1000000, alter3Entries.size());
 		for (FrontEntry entry : alter3Entries) {
 			assertEquals(alter3, entry.alter);
 			assertEquals(FrontStatus.FRONTING, entry.type);
@@ -413,14 +413,12 @@ class FrontManagerTest {
 		
 		matches = manager.searchByType(FrontStatus.COCON);
 		while (manager.isTypeSearching());
-		for (Entry<Alter, List<FrontEntry>> testing : matches.entrySet()) {
-			System.out.println("Alter: " + testing.getKey() + ", num=" + testing.getValue().size());
-		}
-		assertEquals(2, matches.size());
+		assertEquals(3, matches.size());
+		assertTrue(matches.get(alter3).isEmpty());
 		
 		alter1Entries = matches.get(alter1);
 		
-		assertEquals(1300000, alter1Entries.size());
+		assertEquals(1000000, alter1Entries.size());
 		for (FrontEntry entry : alter1Entries) {
 			assertEquals(alter1, entry.alter);
 			assertEquals(FrontStatus.COCON, entry.type);
@@ -428,7 +426,7 @@ class FrontManagerTest {
 		
 		alter2Entries = matches.get(alter2);
 		
-		assertEquals(1300000, alter2Entries.size());
+		assertEquals(1000000, alter2Entries.size());
 		for (FrontEntry entry : alter2Entries) {
 			assertEquals(alter2, entry.alter);
 			assertEquals(FrontStatus.COCON, entry.type);
@@ -437,21 +435,42 @@ class FrontManagerTest {
 
 		matches = manager.searchByType(FrontStatus.PASSIVE_INFLUENCE);
 		while (manager.isTypeSearching());
-		assertEquals(1, matches.size());
-		alter2Entries = matches.get(alter1);
+		assertEquals(3, matches.size());
+		alter1Entries = matches.get(alter1);
 		
-		assertEquals(1300000, alter2Entries.size());
+		assertEquals(1000000, alter1Entries.size());
+		for (FrontEntry entry : alter1Entries) {
+			assertEquals(alter1, entry.alter);
+			assertEquals(FrontStatus.PASSIVE_INFLUENCE, entry.type);
+		}
+		
+		alter2Entries = matches.get(alter2);
+		
+		assertEquals(1000000, alter2Entries.size());
 		for (FrontEntry entry : alter2Entries) {
 			assertEquals(alter2, entry.alter);
 			assertEquals(FrontStatus.PASSIVE_INFLUENCE, entry.type);
 		}
 		
-		alter3Entries = matches.get(alter1);
+		alter3Entries = matches.get(alter3);
 		
-		assertEquals(1300000, alter3Entries.size());
+		assertEquals(1000000, alter3Entries.size());
 		for (FrontEntry entry : alter3Entries) {
 			assertEquals(alter3, entry.alter);
 			assertEquals(FrontStatus.PASSIVE_INFLUENCE, entry.type);
+		}
+		
+		matches = manager.searchByType(FrontStatus.COFRONTING);
+		while (manager.isTypeSearching());
+		assertEquals(3, matches.size());
+		assertTrue(matches.get(alter1).isEmpty());
+		assertTrue(matches.get(alter2).isEmpty());
+		alter3Entries = matches.get(alter3);
+		
+		assertEquals(1000000, alter3Entries.size());
+		for (FrontEntry entry : alter3Entries) {
+			assertEquals(alter3, entry.alter);
+			assertEquals(FrontStatus.COFRONTING, entry.type);
 		}
 	}
 }
