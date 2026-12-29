@@ -36,8 +36,10 @@ public class FrontHistoryManager {
 	 * Map of alters to a list of their front entries
 	 */
 	private Map<Alter, List<FrontEntry>> frontHistory;
-	private int numThreadsWorking = 0;
+	private int numTypeThreadsWorking = 0;
+	private int numContentThreadsWorking = 0;
 	private final Lock lock = new ReentrantLock();
+	private int numEntries = 0;
 	
 	/**
 	 * data structure thinking:
@@ -61,7 +63,6 @@ public class FrontHistoryManager {
 	 * Constructs a new front history manager with a blank map of entries
 	 */
 	public FrontHistoryManager() {
-//		this(new HashMap<Alter, BinarySearchTreeMap<TimeButComparable, List<FrontEntry>>>());
 		this(new HashMap<Alter, List<FrontEntry>>());
 	}
 	
@@ -69,8 +70,10 @@ public class FrontHistoryManager {
 	 * Constructs a new front history manager with an initial map of entries
 	 * @param initialEntries initial map of alter:list of front entries
 	 */
-//	public FrontHistoryManager(Map<Alter, BinarySearchTreeMap<TimeButComparable, List<FrontEntry>>> initialEntries) {
 	public FrontHistoryManager(Map<Alter, List<FrontEntry>> initialEntries) {
+		for (List<FrontEntry> entries : initialEntries.values()) {
+			this.numEntries += entries.size();
+		}
 		this.frontHistory = initialEntries;
 	}
 	
@@ -88,7 +91,11 @@ public class FrontHistoryManager {
 		if (toRemoveFrom == null) {
 			return false;
 		}
-		return toRemoveFrom.remove(entry);
+		boolean res = toRemoveFrom.remove(entry);
+		if (res) {
+			this.numEntries--;
+		}
+		return res;
 	}
 
 	/**
@@ -104,6 +111,7 @@ public class FrontHistoryManager {
 			alterEntries = frontHistory.get(entry.alter);
 		}
 		alterEntries.addLast(entry);
+		this.numEntries++;
 	}
 	
 	/**
@@ -277,22 +285,43 @@ public class FrontHistoryManager {
 	
 	private int numTypeThreadsWorking() {
 		lock.lock();
-		int numWorking = this.numThreadsWorking;
+		int numWorking = this.numTypeThreadsWorking;
 		lock.unlock();
-//		System.out.println("numWorking: " + numWorking);
 		return numWorking;
 	}
 	
 	private void incrementTypeThreadsWorking() {
 		lock.lock();
-		this.numThreadsWorking++;
-//		System.out.println("numWorking post-increment: " + numThreadsWorking);
+		this.numTypeThreadsWorking++;
 		lock.unlock();
 	}
 	
 	private void decrementTypeThreadsWorking() {
 		lock.lock();
-		this.numThreadsWorking--;
+		this.numTypeThreadsWorking--;
+		lock.unlock();
+	}
+	
+	public boolean isContentSearching() {
+		return this.numContentThreadsWorking() > 0;
+	}
+	
+	private int numContentThreadsWorking() {
+		lock.lock();
+		int numWorking = this.numContentThreadsWorking;
+		lock.unlock();
+		return numWorking;
+	}
+	
+	private void incrementContentThreadsWorking() {
+		lock.lock();
+		this.numContentThreadsWorking++;
+		lock.unlock();
+	}
+	
+	private void decrementContentThreadsWorking() {
+		lock.lock();
+		this.numContentThreadsWorking--;
 		lock.unlock();
 	}
 	
@@ -303,34 +332,33 @@ public class FrontHistoryManager {
 //		}
 //		return items;
 //	}
-	// the following code was written by Google's Gemini, I take no credit/blame for this:
-//    private <T> List<List<T>> partitionEvenly(List<T> list, int maxChunks) {
-//        int total = list.size();
-//        int numChunks = Math.min(total, maxChunks);
-//        int baseSize = total / numChunks;
-//        int remainder = total % numChunks;
-//
-//        List<List<T>> chunks = new ArrayList<>(numChunks);
-//        int start = 0;
-//
-//        for (int i = 0; i < numChunks; i++) {
-//            int chunkSize = baseSize + (i < remainder ? 1 : 0);
-//            int end = start + chunkSize;
-//            // Copy into a new ArrayList so downstream mutation won't affect backing list/sublist views
-//            chunks.add(new ArrayList<>(list.subList(start, end)));
-//            start = end;
-//        }
-//
-//        return chunks;
-//    }
-	
+//	 the following code was written by Google's Gemini, I take no credit/blame for this:
+    private <T> List<List<T>> partitionEvenly(List<T> list, int maxChunks) {
+        int total = list.size();
+        int numChunks = Math.min(total, maxChunks);
+        int baseSize = total / numChunks;
+        int remainder = total % numChunks;
+
+        List<List<T>> chunks = new ArrayList<>(numChunks);
+        int start = 0;
+
+        for (int i = 0; i < numChunks; i++) {
+            int chunkSize = baseSize + (i < remainder ? 1 : 0);
+            int end = start + chunkSize;
+            // Copy into a new ArrayList so downstream mutation won't affect backing list/sublist views
+            chunks.add(new ArrayList<>(list.subList(start, end)));
+            start = end;
+        }
+
+        return chunks;
+    }
+
 	public List<FrontEntry> searchByType(Alter alter, FrontStatus type) {
 		List<FrontEntry> alterEntries = frontHistory.get(alter);
 		if (alterEntries == null) {
 			return new ArrayList<FrontEntry>();
 		}
 
-//        List<FrontEntry> results = Collections.synchronizedList(new ArrayList<FrontEntry>());
         List<FrontEntry> results = new ArrayList<FrontEntry>();
         
 		Runnable thread = () -> this.searchByTypeWorker(alterEntries, type, results);
@@ -341,6 +369,33 @@ public class FrontHistoryManager {
 		this.incrementTypeThreadsWorking();
         return results;
     }
+	
+	public List<FrontEntry> searchByContent(Alter alter, String content) {
+		List<FrontEntry> alterEntries = frontHistory.get(alter);
+		if (alterEntries == null) {
+			return new ArrayList<FrontEntry>();
+		}
+		int nthreads = Math.min(1, Math.max(alterEntries.size() / 80, 3));
+		return this.searchByContentHelper(alterEntries, content, nthreads);
+    }
+	
+	private List<FrontEntry> searchByContentHelper(List<FrontEntry> entries, String content, int numThreads) {
+		if (entries == null) {
+			return new ArrayList<FrontEntry>();
+		}
+
+        List<FrontEntry> results = Collections.synchronizedList(new ArrayList<FrontEntry>());
+        List<List<FrontEntry>> chunks = this.partitionEvenly(entries, numThreads);
+		
+        ExecutorService executor = Executors.newFixedThreadPool(numThreads);
+        for (int i = 0; i < numThreads; i++) {
+        	List<FrontEntry> chunk = chunks.get(i);
+        	executor.submit(() -> this.searchByContentWorker(chunk, content, results));
+            this.incrementContentThreadsWorking();
+        }
+        
+        return results;
+	}
 
 	private void searchByTypeWorker(List<FrontEntry> listToCheck, FrontStatus type, List<FrontEntry> toAddTo) {
 		for (FrontEntry check : listToCheck) {
@@ -350,13 +405,19 @@ public class FrontHistoryManager {
 		}
 		this.decrementTypeThreadsWorking();
 	}
-	
-	private int numEntries() {
-		int sum = 0;
-		for (List<FrontEntry> entries : frontHistory.values()) {
-			sum += entries.size();
+
+	// TODO: do a fancier search thats more efficient maybe
+	private void searchByContentWorker(List<FrontEntry> listToCheck, String content, List<FrontEntry> toAddTo) {
+		for (FrontEntry check : listToCheck) {
+			if (check.note.toLowerCase().contains(content.toLowerCase())) {
+				toAddTo.addLast(check);
+			}
 		}
-		return sum;
+		this.decrementContentThreadsWorking();
+	}
+	
+	public int numEntries() {
+		return this.numEntries;
 	}
 	
 	public Map<Alter, List<FrontEntry>> searchByType(FrontStatus type) {
@@ -379,6 +440,32 @@ public class FrontHistoryManager {
 		
         for (int i = 0; i < frontHistory.size(); i++) {
     		this.incrementTypeThreadsWorking();
+        	executor.submit(threads.get(i));
+        }
+		
+		return results;
+	}
+	
+	public Map<Alter, List<FrontEntry>> searchByContent(String content) {
+		Map<Alter, List<FrontEntry>> results = new HashMap<Alter, List<FrontEntry>>();
+		if (frontHistory.isEmpty() || numEntries() == 0) {
+			return results;
+		}
+		int numThreads = Math.max(1, Math.min(frontHistory.size() / 3, 6));
+		
+		
+		ExecutorService executor = Executors.newFixedThreadPool(numThreads);
+		List<Runnable> threads = new ArrayList<Runnable>();
+		
+		for (Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
+			// TODO: i don't think I need to use a Collections.synchronizedMap() for this map because i'm just modifying entries
+			List<FrontEntry> resultsForThisEntry = Collections.synchronizedList(new ArrayList<FrontEntry>());
+			results.put(entry.getKey(), resultsForThisEntry);
+			threads.addLast(() -> this.searchByContentWorker(entry.getValue(), content, resultsForThisEntry));
+		}
+		
+        for (int i = 0; i < frontHistory.size(); i++) {
+    		this.incrementContentThreadsWorking();
         	executor.submit(threads.get(i));
         }
 		

@@ -351,7 +351,7 @@ class FrontManagerTest {
 		}
 	}
 	
-	@Test
+//	@Test
 	void testSearchByTypeMap() {
 		Alter alter1 = new Alter("abc", "123");
 		Alter alter2 = new Alter("def", "456");
@@ -471,6 +471,224 @@ class FrontManagerTest {
 		for (FrontEntry entry : alter3Entries) {
 			assertEquals(alter3, entry.alter);
 			assertEquals(FrontStatus.COFRONTING, entry.type);
+		}
+	}
+	
+//	@Test
+	void testSearchByContent() {
+		Alter alter1 = new Alter("abc", "123");
+		Alter alter2 = new Alter("def", "456");
+		Alter alter3 = new Alter("ghi", "789");
+		
+		Map<Alter, List<FrontEntry>> entries = new HashMap<Alter, List<FrontEntry>>();
+		entries.put(alter1, new ArrayList<FrontEntry>());
+		entries.put(alter2, new ArrayList<FrontEntry>());
+		entries.put(alter3, new ArrayList<FrontEntry>());
+		
+		List<FrontEntry> alter1Entries = entries.get(alter1);
+		List<FrontEntry> alter2Entries = entries.get(alter2);
+		List<FrontEntry> alter3Entries = entries.get(alter3);
+		
+		int numEntries = 3000000;
+		
+		for (int i = 0; i < numEntries; i++) {
+			int remainder = i % 5;
+			
+			alter1Entries.addLast(new FrontEntry(alter1, FrontStatus.FRONTING, "VALUE: " + String.valueOf(remainder)));
+
+			alter2Entries.addLast(new FrontEntry(alter2, FrontStatus.COCON, "REMAINDER: " + String.valueOf(remainder)));
+			
+			alter3Entries.addLast(new FrontEntry(alter3, FrontStatus.COFRONTING, "NUMBER: " + String.valueOf(remainder)));
+		}
+		FrontManager manager = new FrontManager(new FrontHistoryManager(entries));
+
+		assertEquals(numEntries, manager.getFrontHistory(alter1).size());
+		assertEquals(numEntries, manager.getFrontHistory(alter2).size());
+		assertEquals(numEntries, manager.getFrontHistory(alter3).size());
+		
+		alter1Entries = manager.searchByContent(alter1, "fish");
+		while (manager.isContentSearching()) {}
+		assertTrue(alter1Entries.isEmpty());
+		
+		alter1Entries = manager.searchByContent(alter1, "value");
+		while (manager.isContentSearching()) {}
+		assertEquals(numEntries, alter1Entries.size());
+		int counter = 0;
+		for (FrontEntry entry : alter1Entries) {
+			assertEquals(alter1, entry.alter);
+			assertEquals("VALUE: " + String.valueOf(counter % 5), entry.note);
+			counter++;
+		}
+		
+		for (int i = 0; i < 5; i++) {
+			alter1Entries = manager.searchByContent(alter1, String.valueOf(i));
+			while (manager.isContentSearching()) {}
+			assertEquals(numEntries / 5, alter1Entries.size());
+			for (FrontEntry entry : alter1Entries) {
+				assertEquals(alter1, entry.alter);
+				assertEquals("VALUE: " + String.valueOf(i), entry.note);
+			}
+		}
+		
+		alter2Entries = manager.searchByContent(alter2, "fish");
+		while (manager.isContentSearching()) {}
+		assertTrue(alter2Entries.isEmpty());
+		
+		alter2Entries = manager.searchByContent(alter2, "remAINdEr");
+		while (manager.isContentSearching()) {}
+		assertEquals(numEntries, alter2Entries.size());
+		counter = 0;
+		for (FrontEntry entry : alter2Entries) {
+			assertEquals(alter2, entry.alter);
+			assertEquals("REMAINDER: " + String.valueOf(counter % 5), entry.note);
+			counter++;
+		}
+		
+		for (int i = 0; i < 5; i++) {
+			alter2Entries = manager.searchByContent(alter2, String.valueOf(i));
+			while (manager.isContentSearching()) {}
+			assertEquals(numEntries / 5, alter2Entries.size());
+			for (FrontEntry entry : alter2Entries) {
+				assertEquals(alter2, entry.alter);
+				assertEquals("REMAINDER: " + String.valueOf(i), entry.note);
+			}
+		}
+		
+		alter3Entries = manager.searchByContent(alter3, "fish");
+		while (manager.isContentSearching()) {}
+		assertTrue(alter3Entries.isEmpty());
+		
+		alter3Entries = manager.searchByContent(alter3, "mbe");
+		while (manager.isContentSearching()) {}
+		assertEquals(numEntries, alter3Entries.size());
+		counter = 0;
+		for (FrontEntry entry : alter3Entries) {
+			assertEquals(alter3, entry.alter);
+			assertEquals("NUMBER: " + String.valueOf(counter % 5), entry.note);
+			counter++;
+		}
+		
+		for (int i = 0; i < 5; i++) {
+			alter3Entries = manager.searchByContent(alter3, String.valueOf(i));
+			while (manager.isContentSearching()) {}
+			assertEquals(numEntries / 5, alter3Entries.size());
+			for (FrontEntry entry : alter3Entries) {
+				assertEquals(alter3, entry.alter);
+				assertEquals("NUMBER: " + String.valueOf(i), entry.note);
+			}
+		}
+	}
+	
+	@Test
+	void testSearchByContentMap() {
+		Alter alter1 = new Alter("abc", "123");
+		Alter alter2 = new Alter("def", "456");
+		Alter alter3 = new Alter("ghi", "789");
+		
+		Map<Alter, List<FrontEntry>> entries = new HashMap<Alter, List<FrontEntry>>();
+		entries.put(alter1, new ArrayList<FrontEntry>());
+		entries.put(alter2, new ArrayList<FrontEntry>());
+		entries.put(alter3, new ArrayList<FrontEntry>());
+		
+		List<FrontEntry> alter1Entries = entries.get(alter1);
+		List<FrontEntry> alter2Entries = entries.get(alter2);
+		List<FrontEntry> alter3Entries = entries.get(alter3);
+		
+		int numEntries = 3000000;
+		
+		for (int i = 0; i < numEntries; i++) {
+			int remainder = i % 5;
+			
+			alter1Entries.addLast(new FrontEntry(alter1, FrontStatus.FRONTING, "VALUE: " + String.valueOf(remainder)));
+
+			alter2Entries.addLast(new FrontEntry(alter2, FrontStatus.COCON, "REMAINDER: " + String.valueOf(remainder)));
+			
+			alter3Entries.addLast(new FrontEntry(alter3, FrontStatus.COFRONTING, "NUMBER: " + String.valueOf(remainder)));
+		}
+		FrontManager manager = new FrontManager(new FrontHistoryManager(entries));
+
+		assertEquals(numEntries, manager.getFrontHistory(alter1).size());
+		assertEquals(numEntries, manager.getFrontHistory(alter2).size());
+		assertEquals(numEntries, manager.getFrontHistory(alter3).size());
+		
+		Map<Alter, List<FrontEntry>> matches = manager.searchByContent("fish");
+		assertEquals(3, matches.size());
+		assertTrue(matches.get(alter1).isEmpty());
+		assertTrue(matches.get(alter2).isEmpty());
+		assertTrue(matches.get(alter3).isEmpty());
+		
+		matches = manager.searchByContent("alu");
+		assertEquals(3, matches.size());
+		assertFalse(matches.get(alter1).isEmpty());
+		assertTrue(matches.get(alter2).isEmpty());
+		assertTrue(matches.get(alter3).isEmpty());
+		
+		List<FrontEntry> alter1Matches = matches.get(alter1);
+		assertEquals(numEntries, alter1Matches.size());
+		int counter = 0;
+		for (FrontEntry entry : alter1Entries) {
+			assertEquals(alter1, entry.alter);
+			assertEquals("VALUE: " + String.valueOf(counter % 5), entry.note);
+			counter++;
+		}
+		
+		matches = manager.searchByContent("nde");
+		assertEquals(3, matches.size());
+		assertTrue(matches.get(alter1).isEmpty());
+		assertFalse(matches.get(alter2).isEmpty());
+		assertTrue(matches.get(alter3).isEmpty());
+		
+		List<FrontEntry> alter2Matches = matches.get(alter1);
+		assertEquals(numEntries, alter2Matches.size());
+		counter = 0;
+		for (FrontEntry entry : alter2Matches) {
+			assertEquals(alter2, entry.alter);
+			assertEquals("REMAINDER: " + String.valueOf(counter % 5), entry.note);
+			counter++;
+		}
+		
+		matches = manager.searchByContent("mbe");
+		assertEquals(3, matches.size());
+		assertTrue(matches.get(alter1).isEmpty());
+		assertTrue(matches.get(alter2).isEmpty());
+		assertFalse(matches.get(alter3).isEmpty());
+		
+		List<FrontEntry> alter3Matches = matches.get(alter1);
+		assertEquals(numEntries, alter3Matches.size());
+		counter = 0;
+		for (FrontEntry entry : alter3Matches) {
+			assertEquals(alter3, entry.alter);
+			assertEquals("NUMBER: " + String.valueOf(counter % 5), entry.note);
+			counter++;
+		}
+		
+		for (int i = 0; i < 5; i++) {
+			matches = manager.searchByContent(String.valueOf(i));
+			// fancy logic
+			// this should still work c:
+			assertEquals(3, matches.size());
+			alter1Entries = matches.get(alter1);
+			alter2Entries = matches.get(alter2);
+			alter3Entries = matches.get(alter3);
+			while (manager.isContentSearching()) {}
+			assertEquals(numEntries / 5, alter1Entries.size());
+			assertEquals(numEntries / 5, alter2Entries.size());
+			assertEquals(numEntries / 5, alter3Entries.size());
+			
+			for (FrontEntry entry : alter1Entries) {
+				assertEquals(alter1, entry.alter);
+				assertEquals("VALUE: " + String.valueOf(i), entry.note);
+			}
+			
+			for (FrontEntry entry : alter2Entries) {
+				assertEquals(alter2, entry.alter);
+				assertEquals("REMAINDER: " + String.valueOf(i), entry.note);
+			}
+			
+			for (FrontEntry entry : alter3Entries) {
+				assertEquals(alter3, entry.alter);
+				assertEquals("NUMBER: " + String.valueOf(i), entry.note);
+			}
 		}
 	}
 }

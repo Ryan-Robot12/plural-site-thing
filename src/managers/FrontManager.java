@@ -181,4 +181,16 @@ public class FrontManager {
 	public boolean isTypeSearching() {
 		return historyManager.isTypeSearching();
 	}
+	
+	public List<FrontEntry> searchByContent(Alter alter, String content) {
+		return historyManager.searchByContent(alter, content);
+	}
+	
+	public Map<Alter, List<FrontEntry>> searchByContent(String content) {
+		return historyManager.searchByContent(content);
+	}
+	
+	public boolean isContentSearching() {
+		return historyManager.isContentSearching();
+	}
 }
