@@ -173,4 +173,12 @@ public class FrontManager {
 	public List<FrontEntry> searchByType(Alter alter, FrontStatus type) {
 		return historyManager.searchByType(alter, type);
 	}
+	
+	public Map<Alter, List<FrontEntry>> searchByType(FrontStatus type) {
+		return historyManager.searchByType(type);
+	}
+	
+	public boolean isTypeSearching() {
+		return historyManager.isTypeSearching();
+	}
 }

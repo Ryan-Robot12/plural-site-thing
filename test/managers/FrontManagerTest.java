@@ -3,9 +3,13 @@ package managers;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -280,5 +284,174 @@ class FrontManagerTest {
 
 		doesntExist = new FrontEntry(alter1, FrontStatus.FRONTING, "does not exist");
 		assertFalse(manager.removeEntry(doesntExist));
-}
+	}
+	
+//	@Test
+	void testSearchByType() {
+		Alter alter1 = new Alter("abc", "123");
+		Alter alter2 = new Alter("def", "456");
+		Alter alter3 = new Alter("ghi", "789");
+		
+		Map<Alter, List<FrontEntry>> entries = new HashMap<Alter, List<FrontEntry>>();
+		entries.put(alter1, new ArrayList<FrontEntry>());
+		entries.put(alter2, new ArrayList<FrontEntry>());
+		entries.put(alter3, new ArrayList<FrontEntry>());
+		
+		List<FrontEntry> alter1Entries = entries.get(alter1);
+		List<FrontEntry> alter2Entries = entries.get(alter2);
+		List<FrontEntry> alter3Entries = entries.get(alter3);
+		
+		for (int i = 0; i < 5000000; i++) {
+			alter1Entries.addLast(new FrontEntry(alter1, FrontStatus.FRONTING, "FRONT: " + String.valueOf(i)));
+
+			alter2Entries.addLast(new FrontEntry(alter2, FrontStatus.COCON, "COCON: " + String.valueOf(i)));
+			
+			alter3Entries.addLast(new FrontEntry(alter3, FrontStatus.COFRONTING, "COFRONTING: " + String.valueOf(i)));
+		}
+		FrontManager manager = new FrontManager(new FrontHistoryManager(entries));
+		
+		assertEquals(5000000, manager.getFrontHistory(alter1).size());
+		
+		alter1Entries = manager.searchByType(alter1, FrontStatus.COCON);
+		while (manager.isTypeSearching()) {}
+		assertTrue(alter1Entries.isEmpty());
+		
+		alter1Entries = manager.searchByType(alter1, FrontStatus.FRONTING);
+		while (manager.isTypeSearching()) {}
+		assertEquals(5000000, alter1Entries.size());
+		for (FrontEntry entry : alter1Entries) {
+			assertEquals(alter1, entry.alter);
+			assertEquals(FrontStatus.FRONTING, entry.type);
+		}
+		
+		
+		alter2Entries = manager.searchByType(alter2, FrontStatus.COFRONTING);
+		while (manager.isTypeSearching()) {}
+		assertTrue(alter2Entries.isEmpty());
+		
+		alter2Entries = manager.searchByType(alter2, FrontStatus.COCON);
+		while (manager.isTypeSearching()) {}
+		assertEquals(5000000, alter2Entries.size());
+		for (FrontEntry entry : alter2Entries) {
+			assertEquals(alter2, entry.alter);
+			assertEquals(FrontStatus.COCON, entry.type);
+		}
+		
+		
+		alter3Entries = manager.searchByType(alter3, FrontStatus.COCON);
+		while (manager.isTypeSearching()) {}
+		assertTrue(alter3Entries.isEmpty());
+		
+		alter3Entries = manager.searchByType(alter3, FrontStatus.COFRONTING);
+		while (manager.isTypeSearching()) {}
+		assertEquals(5000000, alter3Entries.size());
+		for (FrontEntry entry : alter3Entries) {
+			assertEquals(alter3, entry.alter);
+			assertEquals(FrontStatus.COFRONTING, entry.type);
+		}
+	}
+	
+	@Test
+	void testSearchByTypeMap() {
+		Alter alter1 = new Alter("abc", "123");
+		Alter alter2 = new Alter("def", "456");
+		Alter alter3 = new Alter("ghi", "789");
+
+		Map<Alter, List<FrontEntry>> entries = new HashMap<Alter, List<FrontEntry>>();
+		entries.put(alter1, new LinkedList<FrontEntry>());
+		entries.put(alter2, new LinkedList<FrontEntry>());
+		entries.put(alter3, new LinkedList<FrontEntry>());
+		
+		List<FrontEntry> alter1Entries = entries.get(alter1);
+		List<FrontEntry> alter2Entries = entries.get(alter2);
+		List<FrontEntry> alter3Entries = entries.get(alter3);
+		
+		for (int i = 0; i < 1300000; i++) {
+			alter1Entries.addLast(new FrontEntry(alter1, FrontStatus.FRONTING, "FRONT: " + String.valueOf(i)));
+			alter2Entries.addLast(new FrontEntry(alter2, FrontStatus.COCON, "COCON: " + String.valueOf(i)));
+			alter3Entries.addLast(new FrontEntry(alter3, FrontStatus.COFRONTING, "COFRONTING: " + String.valueOf(i)));
+			
+			alter1Entries.addLast(new FrontEntry(alter1, FrontStatus.COCON, "FRONT: " + String.valueOf(i)));
+			alter2Entries.addLast(new FrontEntry(alter2, FrontStatus.PASSIVE_INFLUENCE, "COCON: " + String.valueOf(i)));
+			alter3Entries.addLast(new FrontEntry(alter3, FrontStatus.FRONTING, "COFRONTING: " + String.valueOf(i)));
+			
+			alter1Entries.addLast(new FrontEntry(alter1, FrontStatus.PASSIVE_INFLUENCE, "FRONT: " + String.valueOf(i)));
+			if (i % 2 == 0) {
+				alter2Entries.addLast(new FrontEntry(alter2, FrontStatus.FRONTING, "COCON: " + String.valueOf(i)));
+			}
+			alter3Entries.addLast(new FrontEntry(alter3, FrontStatus.PASSIVE_INFLUENCE, "COFRONTING: " + String.valueOf(i)));
+		}
+		FrontManager manager = new FrontManager(new FrontHistoryManager(entries));
+		
+		Map<Alter, List<FrontEntry>> matches = manager.searchByType(FrontStatus.FRONTING);
+		while (manager.isTypeSearching());
+		assertEquals(3, matches.size());
+		
+		alter1Entries = matches.get(alter1);
+		
+		assertEquals(1300000, alter1Entries.size());
+		for (FrontEntry entry : alter1Entries) {
+			assertEquals(alter1, entry.alter);
+			assertEquals(FrontStatus.FRONTING, entry.type);
+		}
+		
+		alter2Entries = matches.get(alter2);
+		
+		assertEquals(1300000 / 2, alter2Entries.size());
+		for (FrontEntry entry : alter2Entries) {
+			assertEquals(alter2, entry.alter);
+			assertEquals(FrontStatus.FRONTING, entry.type);
+		}
+		
+		alter3Entries = matches.get(alter3);
+		
+		assertEquals(1300000, alter3Entries.size());
+		for (FrontEntry entry : alter3Entries) {
+			assertEquals(alter3, entry.alter);
+			assertEquals(FrontStatus.FRONTING, entry.type);
+		}
+		
+		matches = manager.searchByType(FrontStatus.COCON);
+		while (manager.isTypeSearching());
+		for (Entry<Alter, List<FrontEntry>> testing : matches.entrySet()) {
+			System.out.println("Alter: " + testing.getKey() + ", num=" + testing.getValue().size());
+		}
+		assertEquals(2, matches.size());
+		
+		alter1Entries = matches.get(alter1);
+		
+		assertEquals(1300000, alter1Entries.size());
+		for (FrontEntry entry : alter1Entries) {
+			assertEquals(alter1, entry.alter);
+			assertEquals(FrontStatus.COCON, entry.type);
+		}
+		
+		alter2Entries = matches.get(alter2);
+		
+		assertEquals(1300000, alter2Entries.size());
+		for (FrontEntry entry : alter2Entries) {
+			assertEquals(alter2, entry.alter);
+			assertEquals(FrontStatus.COCON, entry.type);
+		}
+		
+
+		matches = manager.searchByType(FrontStatus.PASSIVE_INFLUENCE);
+		while (manager.isTypeSearching());
+		assertEquals(1, matches.size());
+		alter2Entries = matches.get(alter1);
+		
+		assertEquals(1300000, alter2Entries.size());
+		for (FrontEntry entry : alter2Entries) {
+			assertEquals(alter2, entry.alter);
+			assertEquals(FrontStatus.PASSIVE_INFLUENCE, entry.type);
+		}
+		
+		alter3Entries = matches.get(alter1);
+		
+		assertEquals(1300000, alter3Entries.size());
+		for (FrontEntry entry : alter3Entries) {
+			assertEquals(alter3, entry.alter);
+			assertEquals(FrontStatus.PASSIVE_INFLUENCE, entry.type);
+		}
+	}
 }
