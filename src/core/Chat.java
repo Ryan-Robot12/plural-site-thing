@@ -16,6 +16,7 @@ import edu.ncsu.csc316.dsa.list.positional.PositionalLinkedList;
 
 /**
  * Class for keeping track of a chat between two (currently, planning for more) alters
+ * TODO: switch to ArrayList
  */
 public class Chat {
 	private Alter alter1;

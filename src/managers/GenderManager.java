@@ -7,6 +7,7 @@ import java.util.HashSet;
 
 import core.Alter;
 
+// TODO: phase out & replace with just searching
 public class GenderManager {
 	/**
 	 * Mapping of gender:alters with that gender

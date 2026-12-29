@@ -9,7 +9,6 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -141,16 +140,15 @@ class FrontManagerTest {
 		Alter alter1 = new Alter("abc", "123");
 		Alter alter2 = new Alter("def", "456");
 		Alter alter3 = new Alter("ghi", "789");
-		Alter alter4 = new Alter("jkl", "012");
 		Alter alter5 = new Alter("mno", "345");
 		assertTrue(manager.getAllFrontHistoryBefore(LocalDateTime.now()).isEmpty());
 		assertTrue(manager.getAllFrontHistoryAfter(LocalDateTime.now()).isEmpty());
 		
-		LocalDateTime t1 = LocalDateTime.now();
+//		LocalDateTime t1 = LocalDateTime.now();
 		wait(20);
 		manager.addAlterToFront(alter1, FrontStatus.FRONTING, "1->front");
 		wait(20);
-		LocalDateTime t2 = LocalDateTime.now();
+//		LocalDateTime t2 = LocalDateTime.now();
 		wait(20);
 		manager.addAlterToFront(alter2, FrontStatus.PASSIVE_INFLUENCE, "2->passive");
 		wait(20);
@@ -240,24 +238,23 @@ class FrontManagerTest {
 		Alter alter2 = new Alter("def", "456");
 		Alter alter3 = new Alter("ghi", "789");
 		Alter alter4 = new Alter("jkl", "012");
-		Alter alter5 = new Alter("mno", "345");
 		assertTrue(manager.getAllFrontHistoryBefore(LocalDateTime.now()).isEmpty());
 		assertTrue(manager.getAllFrontHistoryAfter(LocalDateTime.now()).isEmpty());
 		
-		LocalDateTime t1 = LocalDateTime.now();
+//		LocalDateTime t1 = LocalDateTime.now();
 		wait(20);
 		manager.addAlterToFront(alter1, FrontStatus.FRONTING, "1->front");
 		wait(20);
-		LocalDateTime t2 = LocalDateTime.now();
+//		LocalDateTime t2 = LocalDateTime.now();
 		wait(20);
 		manager.addAlterToFront(alter2, FrontStatus.PASSIVE_INFLUENCE, "2->passive");
 		wait(20);
-		LocalDateTime t3 = LocalDateTime.now();
+//		LocalDateTime t3 = LocalDateTime.now();
 		wait(20);
 		manager.addAlterToFront(alter3, FrontStatus.COCON, "3->cocon");
 		manager.removeAlterFromFront(alter1);
 		wait(20);
-		LocalDateTime t4 = LocalDateTime.now();
+//		LocalDateTime t4 = LocalDateTime.now();
 		wait(20);
 		manager.addAlterToFront(alter1, FrontStatus.COFRONTING, "1->cofront");
 		wait(20);
@@ -351,7 +348,7 @@ class FrontManagerTest {
 		}
 	}
 	
-//	@Test
+	@Test
 	void testSearchByTypeMap() {
 		Alter alter1 = new Alter("abc", "123");
 		Alter alter2 = new Alter("def", "456");
@@ -474,7 +471,7 @@ class FrontManagerTest {
 		}
 	}
 	
-//	@Test
+	@Test
 	void testSearchByContent() {
 		Alter alter1 = new Alter("abc", "123");
 		Alter alter2 = new Alter("def", "456");
@@ -618,6 +615,7 @@ class FrontManagerTest {
 		assertTrue(matches.get(alter3).isEmpty());
 		
 		matches = manager.searchByContent("alu");
+		while(manager.isContentSearching());
 		assertEquals(3, matches.size());
 		assertFalse(matches.get(alter1).isEmpty());
 		assertTrue(matches.get(alter2).isEmpty());
@@ -633,12 +631,13 @@ class FrontManagerTest {
 		}
 		
 		matches = manager.searchByContent("nde");
+		while(manager.isContentSearching());
 		assertEquals(3, matches.size());
 		assertTrue(matches.get(alter1).isEmpty());
 		assertFalse(matches.get(alter2).isEmpty());
 		assertTrue(matches.get(alter3).isEmpty());
 		
-		List<FrontEntry> alter2Matches = matches.get(alter1);
+		List<FrontEntry> alter2Matches = matches.get(alter2);
 		assertEquals(numEntries, alter2Matches.size());
 		counter = 0;
 		for (FrontEntry entry : alter2Matches) {
@@ -648,12 +647,13 @@ class FrontManagerTest {
 		}
 		
 		matches = manager.searchByContent("mbe");
+		while(manager.isContentSearching());
 		assertEquals(3, matches.size());
 		assertTrue(matches.get(alter1).isEmpty());
 		assertTrue(matches.get(alter2).isEmpty());
 		assertFalse(matches.get(alter3).isEmpty());
 		
-		List<FrontEntry> alter3Matches = matches.get(alter1);
+		List<FrontEntry> alter3Matches = matches.get(alter3);
 		assertEquals(numEntries, alter3Matches.size());
 		counter = 0;
 		for (FrontEntry entry : alter3Matches) {

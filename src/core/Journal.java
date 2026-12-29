@@ -14,6 +14,10 @@ import edu.ncsu.csc316.dsa.Position;
 
 /**
  * Class for keeping track of a journal of an alter
+ * TODO: switch to ArrayList
+ * TODO: allow JournalEntry to have a title and content, not just title
+ * TODO: allow for tagging members
+ * TODO: allow for visibility changes
  */
 public class Journal {
 	public static int numJournals = 0;
