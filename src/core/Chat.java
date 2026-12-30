@@ -212,14 +212,14 @@ public class Chat {
 		if (this.isDeleted()) {
 			return null;
 		}
-		return messages;
+		return messages.reversed();
 	}
 	
 	public List<ChatMessage> getMessages() {
 		if (this.isDeleted()) {
 			return null;
 		}
-		return messages;
+		return messages.reversed();
 	}
 	
 	public ChatMessage messageAfter(ChatMessage message) {
@@ -243,7 +243,7 @@ public class Chat {
 			// do nothing
 			return new ArrayList<ChatMessage>();
 		}
-		if (!this.messages.get(0).getTimestamp().isBefore(after)) {
+		if (!this.messages.getFirst().getTimestamp().isBefore(after)) {
 			return this.messages.reversed();
 		}
 		int lastIndexBefore = this.timeSearcher.search(this.messages, after, this::getMessageTimestamp);
@@ -295,12 +295,6 @@ public class Chat {
 		num = Math.min(num, this.messages.size() - 1);
 		return this.messages.subList(this.messages.size() - num - 1, this.messages.size()).reversed();
 	}
-//	
-//	public List<ChatMessage> getMessages(int low, int high) {
-//		checkIndex(low);
-//		checkIndex(high);
-//		return messages.subList(low, high);
-//	}
 
 	// search first 10, or none
 	public List<ChatMessage> getMessages(Alter sender, int maxNum) {
@@ -309,7 +303,7 @@ public class Chat {
 		}
 		this.currentSearchIndex = 0;
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
-		for (ChatMessage message : messages) {
+		for (ChatMessage message : messages.reversed()) {
 			if (message.getSender().equals(sender)) {
 				matches.addLast(message);
 				if (matches.size() >= maxNum) {
@@ -318,7 +312,7 @@ public class Chat {
 			}
 			this.currentSearchIndex++;
 		}
-		return matches.reversed();
+		return matches;
 	}
 
 	// search first 10, or none
@@ -349,7 +343,7 @@ public class Chat {
 		content = content.toLowerCase();
 		this.currentSearchIndex = 0;
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
-		for (ChatMessage message : messages) {
+		for (ChatMessage message : messages.reversed()) {
 			if (message.getContent().toLowerCase().contains(content)) {
 				matches.addLast(message);
 				if (matches.size() >= maxNum) {
@@ -358,7 +352,7 @@ public class Chat {
 			}
 			this.currentSearchIndex++;
 		}
-		return matches.reversed();
+		return matches;
 	}
 //
 //	public List<ChatMessage> search(String content, boolean hasSeenFirstPage) {
