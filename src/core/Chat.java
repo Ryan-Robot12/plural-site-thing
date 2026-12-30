@@ -21,8 +21,9 @@ import edu.ncsu.csc316.dsa.list.positional.PositionalLinkedList;
 public class Chat {
 	private Alter alter1;
 	private Alter alter2;
-	private BinarySearchTreeMap<Integer, ChatMessage> messages;
-	private BinarySearchTreeMap<TimeButComparable, ChatMessage> messageTimes;
+	private List<ChatMessage> messages;
+//	private BinarySearchTreeMap<Integer, ChatMessage> messages;
+//	private BinarySearchTreeMap<TimeButComparable, ChatMessage> messageTimes;
 	private boolean archived;
 	private boolean deleted;
 	private int id;
@@ -57,19 +58,7 @@ public class Chat {
 		}
 		this.alter1 = alter1;
 		this.alter2 = alter2;
-		this.messages = new RedBlackTreeMap<Integer, ChatMessage>();
-		this.messageTimes = new RedBlackTreeMap<TimeButComparable, ChatMessage>();
-		for (ChatMessage message : initialMessages) {
-			if (!message.getSender().equals(alter1) && !message.getSender().equals(alter2)) {
-//				System.out.println("WARNING: skipping messages not from either alter");
-				continue;
-			}
-			this.messages.put(message.getId(), message);
-			// i hate this
-			// why, java
-			// your LocalDateTimes have compareTo but are not Comparable
-			this.messageTimes.put(new TimeButComparable(message.getTimestamp()), message);
-		}
+		this.messages = initialMessages;
 		this.archived = archived;
 		this.deleted = false;
 		this.id = id;
@@ -104,12 +93,11 @@ public class Chat {
 			return;
 		}
 		this.deleted = true;
-		for (ChatMessage message : this.messages.values()) {
+		for (ChatMessage message : this.messages) {
 			message.delete();
 		}
 		this.numDeletedMessages = messages.size();
-		this.messages = new RedBlackTreeMap<Integer, ChatMessage>();
-		this.messageTimes = new RedBlackTreeMap<TimeButComparable, ChatMessage>();
+		this.messages = new ArrayList<ChatMessage>();
 	}
 	
 	public Alter getFirstAlter() {
@@ -135,8 +123,7 @@ public class Chat {
 			return -2;
 		}
 		ChatMessage newMessage = new ChatMessage(from, LocalDateTime.now(), messages.size() + this.numDeletedMessages, message, attachmentPaths);
-		this.messages.put(newMessage.getId(), newMessage);
-		this.messageTimes.put(new TimeButComparable(newMessage.getTimestamp()), newMessage);
+		this.messages.addLast(newMessage);
 		return newMessage.getId();
 	}
 
