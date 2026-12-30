@@ -2,6 +2,7 @@ package core;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import data.ChatMessage;
@@ -11,6 +12,7 @@ import edu.ncsu.csc316.dsa.map.Map;
 import edu.ncsu.csc316.dsa.map.Map.Entry;
 import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
 import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
+import util.BinarySearch;
 import edu.ncsu.csc316.dsa.Position;
 import edu.ncsu.csc316.dsa.list.positional.PositionalLinkedList;
 
@@ -30,6 +32,8 @@ public class Chat {
 	private int currentSearchIndex = -1;
 	private int numDeletedMessages = 0;
 	private boolean reversed = false;
+	private BinarySearch<LocalDateTime> timeSearcher;
+	private BinarySearch<Integer> idSearcher;
 	
 	// TODO: add support for multiple alters
 
@@ -62,6 +66,8 @@ public class Chat {
 		this.archived = archived;
 		this.deleted = false;
 		this.id = id;
+		this.timeSearcher = new BinarySearch<LocalDateTime>(Comparator.naturalOrder());
+		this.idSearcher = new BinarySearch<Integer>(Comparator.naturalOrder());
 	}
 	
 	public int getID() {
@@ -124,6 +130,7 @@ public class Chat {
 		}
 		ChatMessage newMessage = new ChatMessage(from, LocalDateTime.now(), messages.size() + this.numDeletedMessages, message, attachmentPaths);
 		this.messages.addLast(newMessage);
+		newMessage.index = this.messages.size() - 1;
 		return newMessage.getId();
 	}
 
@@ -138,6 +145,14 @@ public class Chat {
 		}
 		return this.deleteMessage(message.getId());
 	}
+	
+	private Integer getMessageIndex(ChatMessage m) {
+		return (Integer)m.getId();
+	}
+	
+	private LocalDateTime getMessageTimestamp(ChatMessage m) {
+		return m.getTimestamp();
+	}
 
 	/**
 	 * Deletes a message from the chat
@@ -149,17 +164,17 @@ public class Chat {
 		if (messageID < 0 || this.isArchived() || this.isDeleted()) {
 			return false;
 		}
-		// get the position of the message in question
-		ChatMessage message = this.messages.get(messageID);
-		// if the message doesnt exist or is already deleted, do nothing
-		if (message == null || message.isDeleted()) {
+		int index = this.idSearcher.search(this.messages, messageID, this::getMessageIndex);
+		if (index < 0 || index >= this.messages.size()) {
 			return false;
 		}
-		this.messages.remove(messageID);
+		ChatMessage deleted = this.messages.remove(index);
 		// TODO: test this works
-		this.messageTimes.remove(new TimeButComparable(message.getTimestamp()));
+		for (int i = index; i < this.messages.size(); i++) {
+			this.messages.get(i).index--;
+		}
 		// delete the message (deletes all attachments as well)
-		message.delete();
+		deleted.delete();
 		// scuffed i hate this
 		this.numDeletedMessages++;
 		// let the user know we're chill
@@ -167,42 +182,46 @@ public class Chat {
 	}
 	
 	public ChatMessage getMessageById(int id) {
-		return this.messages.get(id);
+		if (id < 0) {
+			return null;
+		}
+		int index = this.idSearcher.search(this.messages, id, this::getMessageIndex);
+		if (index < 0 || index >= this.messages.size()) {
+			return null;
+		}
+		return this.messages.get(index);
 	}
 
 	/**
 	 * 
 	 * @return
 	 */
-	public Iterable<ChatMessage> getMessages() {
+	public Iterable<ChatMessage> iterableMessages() {
 		if (this.isDeleted()) {
 			return null;
 		}
-		return messages.values();
+		return messages;
+	}
+	
+	public List<ChatMessage> getMessage() {
+		if (this.isDeleted()) {
+			return null;
+		}
+		return messages;
 	}
 	
 	public ChatMessage messageAfter(ChatMessage message) {
-		if (messages.isEmpty() || this.isDeleted() || message == null) {
+		if (messages.isEmpty() || this.isDeleted() || message == null || message.index >= this.messages.size()) {
 			return null;
 		}
-		Position<Entry<TimeButComparable, ChatMessage>> position = messageTimes.lookUp(messageTimes.root(), new TimeButComparable(message.getTimestamp()));
-		if (position == null || position.getElement() == null) {
-			return null;
-		}
-		Position<Entry<TimeButComparable, ChatMessage>> successor = messageTimes.inorderSuccessor(position);
-		return (successor == null || successor.getElement() == null) ? null : successor.getElement().getValue();
+		return this.messages.get(message.index + 1);
 	}
 	
 	public ChatMessage messageBefore(ChatMessage message) {
-		if (messages.isEmpty() || this.isDeleted()) {
+		if (messages.isEmpty() || this.isDeleted() || message == null || message.index < 0) {
 			return null;
 		}
-		Position<Entry<TimeButComparable, ChatMessage>> position = messageTimes.lookUp(messageTimes.root(), new TimeButComparable(message.getTimestamp()));
-		if (position == null || position.getElement() == null) {
-			return null;
-		}
-		Position<Entry<TimeButComparable, ChatMessage>> predecessor = messageTimes.inorderPredecessor(position);
-		return (predecessor == null || predecessor.getElement() == null) ? null : predecessor.getElement().getValue();
+		return this.messages.get(message.index - 1);
 	}
 
 	public List<ChatMessage> getMessagesAfter(LocalDateTime after, int num) {
@@ -210,38 +229,14 @@ public class Chat {
 		// or this chat is deleted
 		if (num <= 0 || messages.isEmpty() || this.isDeleted()) {
 			// do nothing
-			return null;
+			return new ArrayList<ChatMessage>();
 		}
-		// list of matches
-		List<ChatMessage> matches = new ArrayList<ChatMessage>();
-		// cursor as we navigate through the tree
-		Position<Entry<TimeButComparable, ChatMessage>> cursor = messageTimes.lookUp(messageTimes.root(), new TimeButComparable(after));
-		// if the cursor is NOT a sentinel, AND the message the cursor points to is after the requested timestamp
-		if (cursor.getElement() != null && !cursor.getElement().getValue().getTimestamp().isBefore(after)) {
-			// add the message
-			matches.addLast(cursor.getElement().getValue());
-		}
-		// this loop breaks the second one of two things happens:
-		// one, we have enough messages that match the criteria
-		// two, there are no more messages after the given timestamp (I THINK lmao)
-		while (matches.size() < num) {
-			// get the predecessor of the current cursor pos
-			Position<Entry<TimeButComparable, ChatMessage>> messageToAdd = messageTimes.inorderSuccessor(cursor);
-			// if its null, there are no more messages
-			if (messageToAdd == null) {
-				// and we can duck out
-				return matches.reversed();
-			}
-			// if the position is NOT a sentinel and has NOT been deleted (it shouldn't be here if it is, but sue me)
-			if (messageToAdd.getElement() != null && !messageToAdd.getElement().getValue().isDeleted()) {
-				// add it to the list of matches
-				matches.addLast(messageToAdd.getElement().getValue());
-			}
-			// update the cursor
-			cursor = messageToAdd;
+		int lastIndexBefore = this.timeSearcher.search(this.messages, after, this::getMessageTimestamp);
+		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.messages.size()) {
+			return new ArrayList<ChatMessage>();
 		}
 		// return the list of matches
-		return matches.reversed();
+		return this.messages.subList(lastIndexBefore + 1, this.messages.size());
 	}
 
 	/**
@@ -252,41 +247,17 @@ public class Chat {
 	 */
 	public List<ChatMessage> getMessagesBefore(LocalDateTime before, int num) {
 		// if there are no messages or the caller doesnt want messages for some reason
-		// or if this chat is deleted
+		// or this chat is deleted
 		if (num <= 0 || messages.isEmpty() || this.isDeleted()) {
 			// do nothing
-			return null;
+			return new ArrayList<ChatMessage>();
 		}
-		// list of matches
-		List<ChatMessage> matches = new ArrayList<ChatMessage>();
-		// cursor as we navigate through the tree
-		Position<Entry<TimeButComparable, ChatMessage>> cursor = messageTimes.lookUp(messageTimes.root(), new TimeButComparable(before));
-		// if the cursor is NOT a sentinel, AND the message the cursor points to is before the requested timestamp
-		if (cursor.getElement() != null && !cursor.getElement().getValue().getTimestamp().isAfter(before)) {
-			// add the message
-			matches.addLast(cursor.getElement().getValue());
-		}
-		// this loop breaks the second one of two things happens:
-		// one, we have enough messages that match the criteria
-		// two, there are no more messages before the given timestamp (I THINK lmao)
-		while (matches.size() < num) {
-			// get the predecessor of the current cursor pos
-			Position<Entry<TimeButComparable, ChatMessage>> messageToAdd = messageTimes.inorderPredecessor(cursor);
-			// if its null, there are no more messages
-			if (messageToAdd == null) {
-				// and we can duck out
-				return matches;
-			}
-			// if the position is NOT a sentinel and has NOT been deleted (it shouldn't be here if it is, but sue me)
-			if (messageToAdd.getElement() != null && !messageToAdd.getElement().getValue().isDeleted()) {
-				// add it to the list of matches
-				matches.addLast(messageToAdd.getElement().getValue());
-			}
-			// update the cursor
-			cursor = messageToAdd;
+		int lastIndexBefore = this.timeSearcher.search(this.messages, before, this::getMessageTimestamp);
+		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.messages.size()) {
+			return new ArrayList<ChatMessage>();
 		}
 		// return the list of matches
-		return matches;
+		return this.messages.subList(0, lastIndexBefore + 1);
 	}
 	
 	/**
@@ -304,31 +275,7 @@ public class Chat {
 		if (messages.isEmpty()) {
 			return null;
 		}
-		// make our list of messages
-		List<ChatMessage> matches = new ArrayList<ChatMessage>();
-		// find the latest message in the tree
-		Position<Entry<Integer, ChatMessage>> cursor = messages.treeMax(messages.root());
-		// this loop breaks when either:
-		// we have enough matches, or
-		// there are no more messages
-		while (matches.size() < num && cursor != null) {
-//			System.out.println("checking: " + cursor.getElement());
-			// we love debugging
-			if (cursor.getElement() != null && cursor.getElement().getValue().isDeleted()) {
-				System.out.println("BEEP BEEP DELETED MESSAGE STILL IN MAP!!!");
-				System.out.println(cursor.getElement().getValue());
-			}
-			// if the current element is not a sentinel node and has not been deleted (if its deleted it shouldnt be here, but shhh)
-			if (cursor.getElement() != null && !cursor.getElement().getValue().isDeleted()) {
-//				System.out.println("adding element: " + cursor.getElement().getValue());
-				// add it to the list
-				matches.addLast(cursor.getElement().getValue());
-			}
-			// find the previous message
-			cursor = messages.inorderPredecessor(cursor);
-		}
-		// return the list
-		return matches;
+		return this.messages.subList(this.messages.size() - num, this.messages.size()).reversed();
 	}
 //	
 //	public List<ChatMessage> getMessages(int low, int high) {
@@ -338,16 +285,16 @@ public class Chat {
 //	}
 
 	// search first 10, or none
-	public List<ChatMessage> getMessages(Alter sender) {
+	public List<ChatMessage> getMessages(Alter sender, int maxNum) {
 		if (messages.isEmpty() || this.isDeleted()) {
 			return null;
 		}
 		this.currentSearchIndex = 0;
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
-		for (ChatMessage message : messages.values()) {
+		for (ChatMessage message : messages) {
 			if (message.getSender().equals(sender)) {
 				matches.addLast(message);
-				if (matches.size() >= 10) {
+				if (matches.size() >= maxNum) {
 					return matches;
 				}
 			}
@@ -374,7 +321,7 @@ public class Chat {
 //		return matches;
 //	}
 //
-	public List<ChatMessage> search(String content) {
+	public List<ChatMessage> search(String content, int maxNum) {
 		if (this.isDeleted() || content == null) {
 			return null;
 		}
@@ -384,10 +331,10 @@ public class Chat {
 		content = content.toLowerCase();
 		this.currentSearchIndex = 0;
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
-		for (ChatMessage message : messages.values()) {
+		for (ChatMessage message : messages) {
 			if (message.getContent().toLowerCase().contains(content)) {
 				matches.addLast(message);
-				if (matches.size() >= 10) {
+				if (matches.size() >= maxNum) {
 					return matches;
 				}
 			}

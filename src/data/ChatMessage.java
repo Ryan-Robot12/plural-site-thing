@@ -36,6 +36,7 @@ public class ChatMessage implements Comparable<ChatMessage> {
 	 * If true, will not be saved to the disk
 	 */
 	private boolean deleted;
+	public int index;
 
 	/**
 	 * Creates a new ChatMessage

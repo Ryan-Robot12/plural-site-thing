@@ -201,7 +201,7 @@ class ChatTest {
 		int id5 = chat.sendMessage(alter1, "fifth", null);
 		int id6 = chat.sendMessage(alter2, "sixth", null);
 		
-		Iterator<ChatMessage> recents = chat.getMessages().iterator();
+		Iterator<ChatMessage> recents = chat.iterableMessages().iterator();
 		assertTrue(recents.hasNext());
 		
 		assertEquals("first", recents.next().getContent());
@@ -236,14 +236,14 @@ class ChatTest {
 		int id5 = chat.sendMessage(alter1, "fifth", null);
 		int id6 = chat.sendMessage(alter2, "sixth", null);
 		
-		List<ChatMessage> recents = chat.getMessages(alter2);
+		List<ChatMessage> recents = chat.getMessages(alter2, 10);
 		assertEquals(3, recents.size());
 		
 		assertEquals("sixth", recents.get(0).getContent());
 		assertEquals("fourth", recents.get(1).getContent());
 		assertEquals("second", recents.get(2).getContent());
 
-		recents = chat.getMessages(alter1);
+		recents = chat.getMessages(alter1, 10);
 		assertEquals(3, recents.size());
 		
 		assertEquals("fifth", recents.get(0).getContent());
@@ -251,14 +251,14 @@ class ChatTest {
 		assertEquals("first", recents.get(2).getContent());
 
 		chat.deleteMessage(id3);
-		recents = chat.getMessages(alter2);
+		recents = chat.getMessages(alter2, 10);
 		assertEquals(3, recents.size());
 		
 		assertEquals("sixth", recents.get(0).getContent());
 		assertEquals("fourth", recents.get(1).getContent());
 		assertEquals("second", recents.get(2).getContent());
 
-		recents = chat.getMessages(alter1);
+		recents = chat.getMessages(alter1, 10);
 		assertEquals(2, recents.size());
 		
 		assertEquals("fifth", recents.get(0).getContent());
@@ -351,13 +351,13 @@ class ChatTest {
 		
 		List<ChatMessage> recents = chat.getLatestMessages(8);
 		assertNull(recents);
-		assertNull(chat.getMessages());
-		assertNull(chat.getMessages(alter1));
+		assertNull(chat.iterableMessages());
+		assertNull(chat.getMessages(alter1, 10));
 		assertNull(chat.getMessagesBefore(LocalDateTime.now(), 10));
 		assertNull(chat.getMessagesAfter(LocalDateTime.now(), 10));
 		assertNull(chat.messageAfter(toTest));
 		assertNull(chat.messageBefore(toTest));
-		assertNull(chat.search("six"));
+		assertNull(chat.search("six", 10));
 	}
 	
 	@SuppressWarnings("unlikely-arg-type")
@@ -412,14 +412,14 @@ class ChatTest {
 		assertEquals("second", recents.get(4).getContent());
 		assertEquals("first", recents.get(5).getContent());
 		
-		recents = chat.getMessages(alter2);
+		recents = chat.getMessages(alter2, 10);
 		assertEquals(3, recents.size());
 		
 		assertEquals("sixth", recents.get(0).getContent());
 		assertEquals("fourth", recents.get(1).getContent());
 		assertEquals("second", recents.get(2).getContent());
 
-		recents = chat.getMessages(alter1);
+		recents = chat.getMessages(alter1, 10);
 		assertEquals(3, recents.size());
 		
 		assertEquals("fifth", recents.get(0).getContent());
@@ -427,14 +427,14 @@ class ChatTest {
 		assertEquals("first", recents.get(2).getContent());
 
 		chat.deleteMessage(m3);
-		recents = chat.getMessages(alter2);
+		recents = chat.getMessages(alter2, 10);
 		assertEquals(3, recents.size());
 		
 		assertEquals("sixth", recents.get(0).getContent());
 		assertEquals("fourth", recents.get(1).getContent());
 		assertEquals("second", recents.get(2).getContent());
 
-		recents = chat.getMessages(alter1);
+		recents = chat.getMessages(alter1, 10);
 		assertEquals(2, recents.size());
 		
 		assertEquals("fifth", recents.get(0).getContent());
@@ -455,8 +455,8 @@ class ChatTest {
 		Alter alter1 = new Alter("abc", "123");
 		Alter alter2 = new Alter("def", "456");
 		Chat chat = new Chat(alter1, alter2, 0);
-		assertNull(chat.search(null));
-		assertEquals(0, chat.search("fish").size());
+		assertNull(chat.search(null, 10));
+		assertEquals(0, chat.search("fish", 10).size());
 		
 		int id1 = chat.sendMessage(alter1, "i am a fish", null);
 		int id2 = chat.sendMessage(alter2, "you are a fish", null);
@@ -465,13 +465,13 @@ class ChatTest {
 		int id5 = chat.sendMessage(alter1, "fish-face", null);
 		int id6 = chat.sendMessage(alter2, "growls or smth", null);
 		
-		List<ChatMessage> result = chat.search("fish");
+		List<ChatMessage> result = chat.search("fish", 10);
 		assertEquals(3, result.size());
 		assertEquals("fish-face", result.get(0).getContent());
 		assertEquals("you are a fish", result.get(1).getContent());
 		assertEquals("i am a fish", result.get(2).getContent());
 		
-		result = chat.search(" ");
+		result = chat.search(" ", 10);
 		assertEquals(5, result.size());
 		assertEquals("growls or smth", result.get(0).getContent());
 		assertEquals("yuh huh", result.get(1).getContent());
