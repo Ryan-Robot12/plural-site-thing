@@ -62,7 +62,13 @@ public class Chat {
 		}
 		this.alter1 = alter1;
 		this.alter2 = alter2;
-		this.messages = initialMessages;
+		this.messages = new ArrayList<ChatMessage>();
+		for (ChatMessage message : initialMessages) {
+			// only add if it is a message sent by the alters in the chat
+			if (message.getSender().equals(alter1) || message.getSender().equals(alter2)) {
+				this.messages.addLast(message);
+			}
+		}
 		this.archived = archived;
 		this.deleted = false;
 		this.id = id;
@@ -168,9 +174,15 @@ public class Chat {
 		if (index < 0 || index >= this.messages.size()) {
 			return false;
 		}
+		ChatMessage toDelete = this.messages.get(index);
+		// this should not be necessary
+		// but i am paranoid
+		if (toDelete.getId() != messageID) {
+			return false;
+		}
 		ChatMessage deleted = this.messages.remove(index);
 		// TODO: test this works
-		for (int i = index; i < this.messages.size(); i++) {
+		for (int i = index - 1; i < this.messages.size(); i++) {
 			this.messages.get(i).index--;
 		}
 		// delete the message (deletes all attachments as well)
@@ -203,7 +215,7 @@ public class Chat {
 		return messages;
 	}
 	
-	public List<ChatMessage> getMessage() {
+	public List<ChatMessage> getMessages() {
 		if (this.isDeleted()) {
 			return null;
 		}
@@ -211,14 +223,14 @@ public class Chat {
 	}
 	
 	public ChatMessage messageAfter(ChatMessage message) {
-		if (messages.isEmpty() || this.isDeleted() || message == null || message.index >= this.messages.size()) {
+		if (messages.isEmpty() || this.isDeleted() || message == null || message.index + 1>= this.messages.size()) {
 			return null;
 		}
 		return this.messages.get(message.index + 1);
 	}
 	
 	public ChatMessage messageBefore(ChatMessage message) {
-		if (messages.isEmpty() || this.isDeleted() || message == null || message.index < 0) {
+		if (messages.isEmpty() || this.isDeleted() || message == null || message.index - 1 < 0) {
 			return null;
 		}
 		return this.messages.get(message.index - 1);
@@ -231,12 +243,15 @@ public class Chat {
 			// do nothing
 			return new ArrayList<ChatMessage>();
 		}
+		if (!this.messages.get(0).getTimestamp().isBefore(after)) {
+			return this.messages.reversed();
+		}
 		int lastIndexBefore = this.timeSearcher.search(this.messages, after, this::getMessageTimestamp);
 		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.messages.size()) {
 			return new ArrayList<ChatMessage>();
 		}
 		// return the list of matches
-		return this.messages.subList(lastIndexBefore + 1, this.messages.size());
+		return this.messages.subList(lastIndexBefore + 1, this.messages.size()).reversed();
 	}
 
 	/**
@@ -252,17 +267,19 @@ public class Chat {
 			// do nothing
 			return new ArrayList<ChatMessage>();
 		}
+		if (!this.messages.getLast().getTimestamp().isAfter(before)) {
+			return this.messages.reversed();
+		}
 		int lastIndexBefore = this.timeSearcher.search(this.messages, before, this::getMessageTimestamp);
 		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.messages.size()) {
 			return new ArrayList<ChatMessage>();
 		}
 		// return the list of matches
-		return this.messages.subList(0, lastIndexBefore + 1);
+		return this.messages.subList(0, lastIndexBefore + 1).reversed();
 	}
 	
 	/**
 	 * Gets the latest messages in this chat.
-	 * Theoretical O(logn + O(num)) runtime unfortunately
 	 * @param num number of messages to get
 	 * @return a List<ChatMessages> that can be empty, or null if num <= 0 or if this chat is deleted
 	 */
@@ -273,9 +290,10 @@ public class Chat {
 		}
 		// can we save ourselves some work
 		if (messages.isEmpty()) {
-			return null;
+			return new ArrayList<ChatMessage>();
 		}
-		return this.messages.subList(this.messages.size() - num, this.messages.size()).reversed();
+		num = Math.min(num, this.messages.size() - 1);
+		return this.messages.subList(this.messages.size() - num - 1, this.messages.size()).reversed();
 	}
 //	
 //	public List<ChatMessage> getMessages(int low, int high) {

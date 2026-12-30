@@ -28,9 +28,9 @@ class ChatTest {
 		Alter alter1 = new Alter("abc", "123");
 		Alter alter2 = new Alter("def", "456");
 		Chat chat = new Chat(alter1, alter2, 0);
-		assertEquals(null, chat.getMessagesBefore(t0, 5));
-		assertEquals(null, chat.getMessagesBefore(t0, 0));
-		assertEquals(null, chat.getMessagesBefore(t0, -5));
+		assertTrue(chat.getMessagesBefore(t0, 5).isEmpty());
+		assertTrue(chat.getMessagesBefore(t0, 0).isEmpty());
+		assertTrue(chat.getMessagesBefore(t0, -5).isEmpty());
 		
 		wait(50);
 		chat.sendMessage(alter1, "first", null);
@@ -90,9 +90,9 @@ class ChatTest {
 		Alter alter1 = new Alter("abc", "123");
 		Alter alter2 = new Alter("def", "456");
 		Chat chat = new Chat(alter1, alter2, 0);
-		assertEquals(null, chat.getMessagesBefore(t0, 5));
-		assertEquals(null, chat.getMessagesBefore(t0, 0));
-		assertEquals(null, chat.getMessagesBefore(t0, -5));
+		assertTrue(chat.getMessagesBefore(t0, 5).isEmpty());
+		assertTrue(chat.getMessagesBefore(t0, 0).isEmpty());
+		assertTrue(chat.getMessagesBefore(t0, -5).isEmpty());
 		wait(50);
 		
 		LocalDateTime t1 = LocalDateTime.now();
@@ -331,10 +331,14 @@ class ChatTest {
 		Alter alter3 = new Alter("ghi", "789");
 		assertEquals(-2, chat.sendMessage(alter3, "eighth", null));
 		ChatMessage toTest = chat.getMessageById(id2);
+		assertEquals("second", toTest.getContent());
 		toTest.delete();
-		assertFalse(chat.deleteMessage(toTest));
+		assertTrue(chat.deleteMessage(toTest));
 		assertFalse(chat.deleteMessage(-5));
 		
+		chat.delete();
+		assertFalse(chat.isArchived());
+		assertTrue(chat.isDeleted());
 		chat.delete();
 		assertFalse(chat.isArchived());
 		assertTrue(chat.isDeleted());
@@ -353,8 +357,8 @@ class ChatTest {
 		assertNull(recents);
 		assertNull(chat.iterableMessages());
 		assertNull(chat.getMessages(alter1, 10));
-		assertNull(chat.getMessagesBefore(LocalDateTime.now(), 10));
-		assertNull(chat.getMessagesAfter(LocalDateTime.now(), 10));
+		assertTrue(chat.getMessagesBefore(LocalDateTime.now(), 10).isEmpty());
+		assertTrue(chat.getMessagesAfter(LocalDateTime.now(), 10).isEmpty());
 		assertNull(chat.messageAfter(toTest));
 		assertNull(chat.messageBefore(toTest));
 		assertNull(chat.search("six", 10));
@@ -372,6 +376,9 @@ class ChatTest {
 		assertTrue(chat1.equals(chat2));
 		assertFalse(chat1.equals(chat3));
 		assertFalse(chat1.equals("fish"));
+		assertNull(chat1.getMessageById(0));
+		assertNull(chat1.getMessageById(5));
+		assertNull(chat1.getMessageById(-4));
 	}
 	
 	@Test
