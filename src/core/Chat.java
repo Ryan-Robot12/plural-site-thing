@@ -182,7 +182,7 @@ public class Chat {
 		}
 		ChatMessage deleted = this.messages.remove(index);
 		// TODO: test this works
-		for (int i = index - 1; i < this.messages.size(); i++) {
+		for (int i = index; i < this.messages.size(); i++) {
 			this.messages.get(i).index--;
 		}
 		// delete the message (deletes all attachments as well)

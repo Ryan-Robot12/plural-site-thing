@@ -371,6 +371,96 @@ class ChatTest {
 		assertNull(chat.search("six", 10));
 	}
 	
+	@Test
+	void testDeleteMessage() {
+		Alter alter1 = new Alter("abc", "123");
+		Alter alter2 = new Alter("def", "456");
+		Chat chat = new Chat(alter1, alter2, 0);
+		assertEquals(0, chat.getID());
+		assertEquals(alter1, chat.getFirstAlter());
+		assertEquals(alter2, chat.getSecondAlter());
+		assertFalse(chat.isArchived());
+		assertFalse(chat.isDeleted());
+		assertFalse(chat.deleteMessage(500));
+		LocalDateTime t1 = LocalDateTime.now();
+		wait(50);
+		
+		int id1 = chat.sendMessage(alter1, "first", null);
+		LocalDateTime t2 = LocalDateTime.now();
+		wait(50);
+		int id2 = chat.sendMessage(alter2, "second", null);
+		LocalDateTime t3 = LocalDateTime.now();
+		wait(50);
+		int id3 = chat.sendMessage(alter1, "third", null);
+		LocalDateTime t4 = LocalDateTime.now();
+		wait(50);
+		int id4 = chat.sendMessage(alter2, "fourth", null);
+		LocalDateTime t5 = LocalDateTime.now();
+		wait(50);
+		int id5 = chat.sendMessage(alter1, "fifth", null);
+		LocalDateTime t6 = LocalDateTime.now();
+		wait(50);
+		int id6 = chat.sendMessage(alter2, "sixth", null);
+		wait(50);
+		LocalDateTime t7 = LocalDateTime.now();
+		
+		assertTrue(chat.deleteMessage(id2));
+		List<ChatMessage> messages = chat.getMessages();
+		assertEquals(5, messages.size());
+		assertEquals("sixth", messages.get(0).getContent());
+		assertEquals("fifth", messages.get(1).getContent());
+		assertEquals("fourth", messages.get(2).getContent());
+		assertEquals("third", messages.get(3).getContent());
+		assertEquals("first", messages.get(4).getContent());
+		
+		assertFalse(chat.deleteMessage(id2));
+		messages = chat.getMessages();
+		assertEquals(5, messages.size());
+		assertEquals("sixth", messages.get(0).getContent());
+		assertEquals("fifth", messages.get(1).getContent());
+		assertEquals("fourth", messages.get(2).getContent());
+		assertEquals("third", messages.get(3).getContent());
+		assertEquals("first", messages.get(4).getContent());
+		
+		ChatMessage fifth = chat.getMessageById(id5);
+		assertNotNull(fifth);
+		assertEquals("fifth", fifth.getContent());
+		assertEquals(alter1, fifth.getSender());
+		assertEquals(3, fifth.index);
+		
+		messages = chat.getMessages();
+		assertEquals(5, messages.size());
+		assertEquals(4, messages.get(0).index);
+		assertEquals(3, messages.get(1).index);
+		assertEquals(2, messages.get(2).index);
+		assertEquals(1, messages.get(3).index);
+		assertEquals(0, messages.get(4).index);
+		
+		assertTrue(chat.deleteMessage(id6));
+		messages = chat.getMessages();
+		assertEquals(4, messages.size());
+		assertEquals("fifth", messages.get(0).getContent());
+		assertEquals("fourth", messages.get(1).getContent());
+		assertEquals("third", messages.get(2).getContent());
+		assertEquals("first", messages.get(3).getContent());
+
+		assertEquals(3, messages.get(0).index);
+		assertEquals(2, messages.get(1).index);
+		assertEquals(1, messages.get(2).index);
+		assertEquals(0, messages.get(3).index);
+		
+		assertTrue(chat.deleteMessage(id1));
+		messages = chat.getMessages();
+		assertEquals(3, messages.size());
+		assertEquals("fifth", messages.get(0).getContent());
+		assertEquals("fourth", messages.get(1).getContent());
+		assertEquals("third", messages.get(2).getContent());
+
+		assertEquals(2, messages.get(0).index);
+		assertEquals(1, messages.get(1).index);
+		assertEquals(0, messages.get(2).index);
+	}
+	
 	@SuppressWarnings("unlikely-arg-type")
 	@Test
 	void testEdgeCase() {
