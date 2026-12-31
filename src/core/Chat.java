@@ -6,6 +6,8 @@ import java.util.Comparator;
 import java.util.List;
 
 import data.ChatMessage;
+import data.ChatMessage;
+import data.ChatMessage;
 import data.TimeButComparable;
 import edu.ncsu.csc316.dsa.list.positional.PositionalList;
 import edu.ncsu.csc316.dsa.map.Map;
@@ -146,13 +148,31 @@ public class Chat {
 	 * @returns true if successful, false if the alter this message was sent by is not in the chat OR the chat is archived
 	 */
 	public boolean deleteMessage(ChatMessage message) {
-		if (message == null) {
+		// if the message cant exist or is already deleted, do nothing
+		if (message == null || message.isDeleted() || message.index < 0 || message.index >= this.messages.size()) {
 			return false;
 		}
-		return this.deleteMessage(message.getId());
+		int index = message.index;
+		// get the entry at the supposed index
+		ChatMessage toDelete = this.messages.get(index);
+		// if the id does not match what is at the index of the entry
+		if (toDelete.getId() != message.getId()) {
+			// maybe it got messed up, try another way lmao
+			return this.deleteMessage(message.getId());
+		} else {
+			// if the IDs do match
+			// remove the entry
+			this.messages.remove(index);
+			// update indices for the other messages
+			for (int i = index; i < this.messages.size(); i++) {
+				this.messages.get(i).index--;
+			}
+			// let the user know we're chill
+			return true;
+		}
 	}
 	
-	private Integer getMessageIndex(ChatMessage m) {
+	private Integer getMessageID(ChatMessage m) {
 		return (Integer)m.getId();
 	}
 	
@@ -170,7 +190,7 @@ public class Chat {
 		if (messageID < 0 || this.isArchived() || this.isDeleted()) {
 			return false;
 		}
-		int index = this.idSearcher.search(this.messages, messageID, this::getMessageIndex);
+		int index = this.idSearcher.search(this.messages, messageID, this::getMessageID);
 		if (index < 0 || index >= this.messages.size()) {
 			return false;
 		}
@@ -180,8 +200,10 @@ public class Chat {
 		if (toDelete.getId() != messageID) {
 			return false;
 		}
+		if (toDelete.isDeleted()) {
+			return false;
+		}
 		ChatMessage deleted = this.messages.remove(index);
-		// TODO: test this works
 		for (int i = index; i < this.messages.size(); i++) {
 			this.messages.get(i).index--;
 		}
@@ -197,7 +219,7 @@ public class Chat {
 		if (id < 0) {
 			return null;
 		}
-		int index = this.idSearcher.search(this.messages, id, this::getMessageIndex);
+		int index = this.idSearcher.search(this.messages, id, this::getMessageID);
 		if (index < 0 || index >= this.messages.size()) {
 			return null;
 		}
@@ -239,19 +261,29 @@ public class Chat {
 	public List<ChatMessage> getMessagesAfter(LocalDateTime after, int num) {
 		// if there are no messages or the caller doesnt want messages for some reason
 		// or this chat is deleted
-		if (num <= 0 || messages.isEmpty() || this.isDeleted()) {
+		if (num <= 0 || this.messages.isEmpty() || this.isDeleted()) {
 			// do nothing
 			return new ArrayList<ChatMessage>();
 		}
 		if (!this.messages.getFirst().getTimestamp().isBefore(after)) {
-			return this.messages.reversed();
+//			System.out.println("branch1");
+//			return this.messages.subList(Math.max(0, this.messages.size() - num), this.messages.size()).reversed();
+//			return this.messages.subList(Math.max(this.messages.size() - num, 0), this.messages.size()).reversed();
+			return this.messages.subList(Math.max(0, this.messages.size() - num), this.messages.size()).reversed();
 		}
 		int lastIndexBefore = this.timeSearcher.search(this.messages, after, this::getMessageTimestamp);
 		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.messages.size()) {
 			return new ArrayList<ChatMessage>();
 		}
+//		ChatMessage cursor = this.messages.get(lastIndexBefore);
+//		while (lastIndexBefore > 0 && cursor != null && cursor.timestamp.isAfter(after)) {
+//			cursor = this.entryBefore(cursor);
+//			lastIndexBefore--;
+//		}
+//		System.out.println("branch2");
+		int fromIndex = Math.max(this.messages.size() - num, lastIndexBefore + 1);
 		// return the list of matches
-		return this.messages.subList(lastIndexBefore + 1, this.messages.size()).reversed();
+		return this.messages.subList(fromIndex, this.messages.size()).reversed();
 	}
 
 	/**
@@ -268,14 +300,25 @@ public class Chat {
 			return new ArrayList<ChatMessage>();
 		}
 		if (!this.messages.getLast().getTimestamp().isAfter(before)) {
-			return this.messages.reversed();
+//			System.out.println("branch1");
+			// Math.min(num, this.messages.size())
+			return this.messages.subList(Math.max(this.messages.size() - num, 0), this.messages.size()).reversed();
 		}
 		int lastIndexBefore = this.timeSearcher.search(this.messages, before, this::getMessageTimestamp);
 		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.messages.size()) {
 			return new ArrayList<ChatMessage>();
 		}
+		while (lastIndexBefore > 0 && !this.messages.get(lastIndexBefore).getTimestamp().isBefore(before)) {
+//			System.out.println("iter");
+			lastIndexBefore--;
+		}
 		// return the list of matches
-		return this.messages.subList(0, lastIndexBefore + 1).reversed();
+        int clampedEnd = Math.min(lastIndexBefore, this.messages.size() - 1);
+        int toIndex = clampedEnd + 1; // exclusive end, so clampedEnd is included
+        int fromIndex = Math.max(0, toIndex - num);
+
+//		System.out.println("branch2");
+		return this.messages.subList(fromIndex, toIndex).reversed();
 	}
 	
 	/**
@@ -292,8 +335,10 @@ public class Chat {
 		if (messages.isEmpty()) {
 			return new ArrayList<ChatMessage>();
 		}
-		num = Math.min(num, this.messages.size() - 1);
-		return this.messages.subList(this.messages.size() - num - 1, this.messages.size()).reversed();
+		// (max + 1) - (check to not indexerror) - 1
+		// essentially, max index - num message desired
+		int fromIndex = this.messages.size() - Math.min(num, this.messages.size() - 1) - 1;
+		return this.messages.subList(fromIndex, this.messages.size()).reversed();
 	}
 
 	// search first 10, or none

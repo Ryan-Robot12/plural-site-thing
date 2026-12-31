@@ -2,15 +2,12 @@ package core;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.function.BooleanSupplier;
 
 import data.JournalEntry;
 import data.TimeButComparable;
-import edu.ncsu.csc316.dsa.map.Map.Entry;
-import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
-import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
-import edu.ncsu.csc316.dsa.Position;
+import util.BinarySearch;
 
 /**
  * Class for keeping track of a journal of an alter
@@ -23,13 +20,14 @@ public class Journal {
 	public static int numJournals = 0;
 	
 	private Alter alter;
-	private BinarySearchTreeMap<Integer, JournalEntry> entries;
-	private BinarySearchTreeMap<TimeButComparable, JournalEntry> entryTimes;
+	private List<JournalEntry> entries;
 	private boolean archived;
 	private boolean deleted;
 	private int id;
 	private int currentSearchIndex = -1;
-	private int numDeletedMessages = 0;
+	private int numDeletedentries = 0;
+	private BinarySearch<LocalDateTime> timeSearcher;
+	private BinarySearch<Integer> idSearcher;
 	
 	public Journal() {
 		this(null, Journal.numJournals++);
@@ -52,22 +50,18 @@ public class Journal {
 	 */
 	public Journal(Alter alter, List<JournalEntry> initialEntries, boolean archived, int id) {
 		this.alter = alter;
-		this.entries = new RedBlackTreeMap<Integer, JournalEntry>();
-		this.entryTimes = new RedBlackTreeMap<TimeButComparable, JournalEntry>();
+		this.entries = new ArrayList<JournalEntry>();
 		for (JournalEntry entry : initialEntries) {
 			if (!entry.alter.equals(alter)) {
-//				System.out.println("WARNING: skipping messages not from this alter");
 				continue;
 			}
-			this.entries.put(entry.id, entry);
-			// i hate this
-			// why, java
-			// your LocalDateTimes have compareTo but are not Comparable
-			this.entryTimes.put(new TimeButComparable(entry.timestamp), entry);
+			this.entries.addLast(entry);
 		}
 		this.archived = archived;
 		this.deleted = false;
 		this.id = id;
+		this.timeSearcher = new BinarySearch<LocalDateTime>(Comparator.naturalOrder());
+		this.idSearcher = new BinarySearch<Integer>(Comparator.naturalOrder());
 	}
 	
 	public void setAlter(Alter alter) {
@@ -94,18 +88,19 @@ public class Journal {
 		this.archived = false;
 	}
 	
+	// TODO: maybe keep entries for this/entries in Chat in memory until server restart?
+	// don't think so, frontend should confirm deletion
 	/**
-	 * Marks this chat as deleted, and deletes all associated messages. Cannot be undone.
-	 * Deleting all messages also deletes all attachments.
+	 * Marks this chat as deleted, and deletes all associated entries. Cannot be undone.
+	 * Deleting all entries also deletes all attachments.
 	 */
 	public void delete() {
 		this.deleted = true;
-		for (JournalEntry entry : this.entries.values()) {
+		for (JournalEntry entry : this.entries) {
 			entry.delete();
 		}
-		this.numDeletedMessages = entries.size();
-		this.entries = new RedBlackTreeMap<Integer, JournalEntry>();
-		this.entryTimes = new RedBlackTreeMap<TimeButComparable, JournalEntry>();
+		this.numDeletedentries = entries.size();
+		this.entries = new ArrayList<JournalEntry>();
 	}
 	
 	public Alter getAlter() {
@@ -126,11 +121,20 @@ public class Journal {
 		if (this.isArchived() ||  this.isDeleted()) {
 			return -1;
 		}
-		JournalEntry newMessage = new JournalEntry(this.alter, message, this.numDeletedMessages + entries.size());
-		this.entries.put(newMessage.id, newMessage);
-		this.entryTimes.put(new TimeButComparable(newMessage.timestamp), newMessage);
-		return newMessage.id;
+		JournalEntry newEntry = new JournalEntry(this.alter, message, this.numDeletedentries + entries.size());
+		this.entries.addLast(newEntry);
+		newEntry.index = this.entries.size() - 1;
+		return newEntry.id;
 	}
+	
+	private Integer getEntryID(JournalEntry entry) {
+		return (Integer)entry.id;
+	}
+	
+	private LocalDateTime getEntryTimestamp(JournalEntry entry) {
+		return entry.timestamp;
+	}
+
 
 	/**
 	 * Deletes a message from this journal
@@ -138,20 +142,28 @@ public class Journal {
 	 * @returns true if successful, false if the chat is archived
 	 */
 	public boolean deleteEntry(JournalEntry entry) {
-		// if the message doesnt exist or is already deleted, do nothing
-		if (entry == null || entry.isDeleted()) {
+		// if the entry cant exist or is already deleted, do nothing
+		if (entry == null || entry.isDeleted() || entry.index < 0 || entry.index >= this.entries.size()) {
 			return false;
 		}
-		// remove it from the map
-		this.entries.remove(entry.id);
-		// TODO: test this works
-		this.entryTimes.remove(new TimeButComparable(entry.timestamp));
-		// delete the message (deletes all attachments as well)
-		entry.delete();
-		// scuffed i hate this
-		this.numDeletedMessages++;
-		// let the user know we're chill
-		return true;
+		int index = entry.index;
+		// get the entry at the supposed index
+		JournalEntry toDelete = this.entries.get(index);
+		// if the id does not match what is at the index of the entry
+		if (toDelete.id != entry.id) {
+			// maybe it got messed up, try another way lmao
+			return this.deleteEntry(entry.id);
+		} else {
+			// if the IDs do match
+			// remove the entry
+			this.entries.remove(index);
+			// update indices for the other entries
+			for (int i = index; i < this.entries.size(); i++) {
+				this.entries.get(i).index--;
+			}
+			// let the user know we're chill
+			return true;
+		}
 	}
 
 	/**
@@ -164,85 +176,97 @@ public class Journal {
 		if (entryID < 0 || this.isArchived() || this.isDeleted()) {
 			return false;
 		}
-		return this.deleteEntry(entries.get(entryID));
+		// find where the entry is
+		int index = this.idSearcher.search(this.entries, entryID, this::getEntryID);
+		// sanity check
+		if (index < 0 || index >= this.entries.size()) {
+			return false;
+		}
+		// sanity check 2, do we have the right entry
+		JournalEntry toDelete = this.entries.get(index);
+		if (toDelete.id != entryID) {
+			return false;
+		}
+		// delete the entry (deletes all attachments as well)
+		toDelete.delete();
+		// remove it from the array
+		this.entries.remove(index);
+		// update all entries indices
+		for (int i = index; i < this.entries.size(); i++) {
+			this.entries.get(i).index--;
+		}
+		// scuffed i hate this
+		this.numDeletedentries++;
+		// let the user know we're chill
+		return true;
 	}
 	
 	public JournalEntry getEntryByID(int id) {
-		return this.entries.get(id);
+		int index = this.idSearcher.search(this.entries, id, this::getEntryID);
+		if (index < 0 || index >= this.entries.size()) {
+			return null;
+		}
+		return this.entries.get(index);
 	}
 
 	/**
 	 * 
 	 * @return
 	 */
-	public Iterable<JournalEntry> getAllEntries() {
+	public Iterable<JournalEntry> getAllEntriesIterable() {
 		if (this.isDeleted()) {
 			return null;
 		}
-		return entries.values();
+		return entries;
+	}
+	
+	public List<JournalEntry> getAllEntries() {
+		if (this.isDeleted()) {
+			return null;
+		}
+		return entries;
 	}
 	
 	public JournalEntry entryAfter(JournalEntry entry) {
-		if (entries.isEmpty() || this.isDeleted() || entry == null) {
+		if (entries.isEmpty() || this.isDeleted() || entry == null || entry.index + 1 >= this.entries.size()) {
 			return null;
 		}
-		Position<Entry<TimeButComparable, JournalEntry>> position = entryTimes.lookUp(entryTimes.root(), new TimeButComparable(entry.timestamp));
-		if (position == null || position.getElement() == null) {
-			return null;
-		}
-		Position<Entry<TimeButComparable, JournalEntry>> successor = entryTimes.inorderSuccessor(position);
-		return (successor == null || successor.getElement() == null) ? null : successor.getElement().getValue();
+		return this.entries.get(entry.index + 1);
 	}
 	
 	public JournalEntry entryBefore(JournalEntry entry) {
-		if (entries.isEmpty() || this.isDeleted()) {
+		if (entries.isEmpty() || this.isDeleted() || entry == null || entry.index - 1 < 0) {
 			return null;
 		}
-		Position<Entry<TimeButComparable, JournalEntry>> position = entryTimes.lookUp(entryTimes.root(), new TimeButComparable(entry.timestamp));
-		if (position == null || position.getElement() == null) {
-			return null;
-		}
-		Position<Entry<TimeButComparable, JournalEntry>> predecessor = entryTimes.inorderPredecessor(position);
-		return (predecessor == null || predecessor.getElement() == null) ? null : predecessor.getElement().getValue();
+		return this.entries.get(entry.index - 1);
 	}
 
 	public List<JournalEntry> getEntriesAfter(LocalDateTime after, int num) {
-		// if there are no messages or the caller doesnt want messages for some reason
+		// if there are no entries or the caller doesnt want entries for some reason
 		// or this chat is deleted
 		if (num <= 0 || entries.isEmpty() || this.isDeleted()) {
 			// do nothing
-			return null;
+			return new ArrayList<JournalEntry>();
 		}
-		// list of matches
-		List<JournalEntry> matches = new ArrayList<JournalEntry>();
-		// cursor as we navigate through the tree
-		Position<Entry<TimeButComparable, JournalEntry>> cursor = entryTimes.lookUp(entryTimes.root(), new TimeButComparable(after));
-		// if the cursor is NOT a sentinel, AND the message the cursor points to is after the requested timestamp
-		if (cursor.getElement() != null && !cursor.getElement().getValue().timestamp.isBefore(after)) {
-			// add the message
-			matches.addLast(cursor.getElement().getValue());
+		if (!this.entries.getFirst().timestamp.isBefore(after)) {
+//			System.out.println("branch1");
+//			return this.entries.subList(Math.max(0, this.entries.size() - num), this.entries.size()).reversed();
+//			return this.entries.subList(Math.max(this.entries.size() - num, 0), this.entries.size()).reversed();
+			return this.entries.subList(Math.max(0, this.entries.size() - num), this.entries.size()).reversed();
 		}
-		// this loop breaks the second one of two things happens:
-		// one, we have enough messages that match the criteria
-		// two, there are no more messages after the given timestamp (I THINK lmao)
-		while (matches.size() < num) {
-			// get the predecessor of the current cursor pos
-			Position<Entry<TimeButComparable, JournalEntry>> entryToAdd = entryTimes.inorderSuccessor(cursor);
-			// if its null, there are no more messages
-			if (entryToAdd == null) {
-				// and we can duck out
-				return matches.reversed();
-			}
-			// if the position is NOT a sentinel and has NOT been deleted (it shouldn't be here if it is, but sue me)
-			if (entryToAdd.getElement() != null && !entryToAdd.getElement().getValue().isDeleted()) {
-				// add it to the list of matches
-				matches.addLast(entryToAdd.getElement().getValue());
-			}
-			// update the cursor
-			cursor = entryToAdd;
+		int lastIndexBefore = this.timeSearcher.search(this.entries, after, this::getEntryTimestamp);
+		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.entries.size()) {
+			return new ArrayList<JournalEntry>();
 		}
+//		JournalEntry cursor = this.entries.get(lastIndexBefore);
+//		while (lastIndexBefore > 0 && cursor != null && cursor.timestamp.isAfter(after)) {
+//			cursor = this.entryBefore(cursor);
+//			lastIndexBefore--;
+//		}
+//		System.out.println("branch2");
+		int fromIndex = Math.max(this.entries.size() - num, lastIndexBefore + 1);
 		// return the list of matches
-		return matches.reversed();
+		return this.entries.subList(fromIndex, this.entries.size()).reversed();
 	}
 
 	/**
@@ -252,42 +276,32 @@ public class Journal {
 	 * @return a List of entries, or null if any of the following apply: num is less than zero / there are no entries in this journal / some other edge case idk fhade
 	 */
 	public List<JournalEntry> getEntriesBefore(LocalDateTime before, int num) {
-		// if there are no messages or the caller doesnt want messages for some reason
-		// or if this chat is deleted
+		// if there are no entries or the caller doesnt want entries for some reason
+		// or this chat is deleted
 		if (num <= 0 || entries.isEmpty() || this.isDeleted()) {
 			// do nothing
-			return null;
+			return new ArrayList<JournalEntry>();
 		}
-		// list of matches
-		List<JournalEntry> matches = new ArrayList<JournalEntry>();
-		// cursor as we navigate through the tree
-		Position<Entry<TimeButComparable, JournalEntry>> cursor = entryTimes.lookUp(entryTimes.root(), new TimeButComparable(before));
-		// if the cursor is NOT a sentinel, AND the message the cursor points to is before the requested timestamp
-		if (cursor.getElement() != null && !cursor.getElement().getValue().timestamp.isAfter(before)) {
-			// add the message
-			matches.addLast(cursor.getElement().getValue());
+		if (!this.entries.getLast().timestamp.isAfter(before)) {
+//			System.out.println("branch1");
+			// Math.min(num, this.entries.size())
+			return this.entries.subList(Math.max(this.entries.size() - num, 0), this.entries.size()).reversed();
 		}
-		// this loop breaks the second one of two things happens:
-		// one, we have enough messages that match the criteria
-		// two, there are no more messages before the given timestamp (I THINK lmao)
-		while (matches.size() < num) {
-			// get the predecessor of the current cursor pos
-			Position<Entry<TimeButComparable, JournalEntry>> entryToAdd = entryTimes.inorderPredecessor(cursor);
-			// if its null, there are no more messages
-			if (entryToAdd == null) {
-				// and we can duck out
-				return matches;
-			}
-			// if the position is NOT a sentinel and has NOT been deleted (it shouldn't be here if it is, but sue me)
-			if (entryToAdd.getElement() != null && !entryToAdd.getElement().getValue().isDeleted()) {
-				// add it to the list of matches
-				matches.addLast(entryToAdd.getElement().getValue());
-			}
-			// update the cursor
-			cursor = entryToAdd;
+		int lastIndexBefore = this.timeSearcher.search(this.entries, before, this::getEntryTimestamp);
+		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.entries.size()) {
+			return new ArrayList<JournalEntry>();
+		}
+		while (lastIndexBefore > 0 && !this.entries.get(lastIndexBefore).timestamp.isBefore(before)) {
+//			System.out.println("iter");
+			lastIndexBefore--;
 		}
 		// return the list of matches
-		return matches;
+        int clampedEnd = Math.min(lastIndexBefore, this.entries.size() - 1);
+        int toIndex = clampedEnd + 1; // exclusive end, so clampedEnd is included
+        int fromIndex = Math.max(0, toIndex - num);
+
+//		System.out.println("branch2");
+		return this.entries.subList(fromIndex, toIndex).reversed();
 	}
 	
 	/**
@@ -297,39 +311,18 @@ public class Journal {
 	 * @return a List<JournalEntry> that can be empty, or null if num <= 0 or if this chat is deleted
 	 */
 	public List<JournalEntry> getLatestEntries(int num) {
-		// validate number of messages
+		// validate number of entries
 		if (num <= 0 || this.isDeleted()) {
 			return null;
 		}
 		// can we save ourselves some work
 		if (entries.isEmpty()) {
-			return null;
+			return new ArrayList<JournalEntry>();
 		}
-		// make our list of messages
-		List<JournalEntry> matches = new ArrayList<JournalEntry>();
-		// find the latest message in the tree
-		Position<Entry<Integer, JournalEntry>> cursor = entries.treeMax(entries.root());
-		// this loop breaks when either:
-		// we have enough matches, or
-		// there are no more messages
-		while (matches.size() < num && cursor != null) {
-//			System.out.println("checking: " + cursor.getElement());
-			// we love debugging
-			if (cursor.getElement() != null && cursor.getElement().getValue().isDeleted()) {
-				System.out.println("BEEP BEEP DELETED ENTRY STILL IN MAP!!!");
-				System.out.println(cursor.getElement().getValue());
-			}
-			// if the current element is not a sentinel node and has not been deleted (if its deleted it shouldnt be here, but shhh)
-			if (cursor.getElement() != null && !cursor.getElement().getValue().isDeleted()) {
-//				System.out.println("adding element: " + cursor.getElement().getValue());
-				// add it to the list
-				matches.addLast(cursor.getElement().getValue());
-			}
-			// find the previous message
-			cursor = entries.inorderPredecessor(cursor);
-		}
-		// return the list
-		return matches;
+		// (max + 1) - (check to not indexerror) - 1
+		// essentially, max index - num message desired
+		int fromIndex = this.entries.size() - Math.min(num, this.entries.size() - 1) - 1;
+		return this.entries.subList(fromIndex, this.entries.size()).reversed();
 	}
 	
 	public List<JournalEntry> search(String content) {
@@ -346,7 +339,7 @@ public class Journal {
 		content = content.toLowerCase();
 		this.currentSearchIndex = 0;
 		List<JournalEntry> matches = new ArrayList<JournalEntry>();
-		for (JournalEntry entry : entries.values()) {
+		for (JournalEntry entry : entries) {
 			if (entry.getContent().toLowerCase().contains(content)) {
 				matches.addLast(entry);
 				if (matches.size() >= num) {

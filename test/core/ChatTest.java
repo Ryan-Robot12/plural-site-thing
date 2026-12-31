@@ -82,6 +82,10 @@ class ChatTest {
 		assertEquals(2, messages.size());
 		assertEquals("first", messages.get(1).getContent());
 		assertEquals("second", messages.get(0).getContent());
+
+		messages = chat.getMessagesBefore(t4, 1);
+		assertEquals(1, messages.size());
+		assertEquals("second", messages.get(0).getContent());
 	}
 	
 	@Test
@@ -141,6 +145,10 @@ class ChatTest {
 		assertEquals(2, messages.size());
 		assertEquals("third", messages.get(0).getContent());
 		assertEquals("first", messages.get(1).getContent());
+
+		messages = chat.getMessagesAfter(t1, 1);
+		assertEquals(1, messages.size());
+		assertEquals("third", messages.get(0).getContent());
 	}
 
 	@Test
@@ -324,8 +332,6 @@ class ChatTest {
 		assertFalse(chat.isArchived());
 		assertFalse(chat.isDeleted());
 		assertFalse(chat.deleteMessage(500));
-		LocalDateTime t1 = LocalDateTime.now();
-		wait(50);
 		
 		int id1 = chat.sendMessage(alter1, "first", null);
 		int id2 = chat.sendMessage(alter2, "second", null);
@@ -339,7 +345,7 @@ class ChatTest {
 		ChatMessage toTest = chat.getMessageById(id2);
 		assertEquals("second", toTest.getContent());
 		toTest.delete();
-		assertTrue(chat.deleteMessage(toTest));
+		assertFalse(chat.deleteMessage(toTest));
 		assertFalse(chat.deleteMessage(-5));
 		
 		chat.delete();

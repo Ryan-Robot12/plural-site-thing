@@ -198,8 +198,8 @@ class JournalTest {
 		List<JournalEntry> recents = journal.getLatestEntries(8);
 		assertNull(recents);
 		assertNull(journal.getAllEntries());
-		assertNull(journal.getEntriesBefore(LocalDateTime.now(), 10));
-		assertNull(journal.getEntriesAfter(LocalDateTime.now(), 10));
+		assertTrue(journal.getEntriesBefore(LocalDateTime.now(), 10).isEmpty());
+		assertTrue(journal.getEntriesAfter(LocalDateTime.now(), 10).isEmpty());
 		assertNull(journal.entryAfter(toTest));
 		assertNull(journal.entryBefore(toTest));
 		assertNull(journal.search("six"));
@@ -214,9 +214,13 @@ class JournalTest {
 		assertFalse(journal.isArchived());
 		assertFalse(journal.isDeleted());
 		
+		LocalDateTime beforeAll = LocalDateTime.now();
+		wait(50);
 		int id1 = journal.makeEntry("first", null);
 		wait(50);
 		int id2 = journal.makeEntry("second", null);
+		wait(50);
+		LocalDateTime t1 = LocalDateTime.now();
 		wait(50);
 		int id3 = journal.makeEntry("third", null);
 		wait(50);
@@ -224,7 +228,13 @@ class JournalTest {
 		wait(50);
 		int id5 = journal.makeEntry("fifth", null);
 		wait(50);
+		LocalDateTime t2 = LocalDateTime.now();
+		wait(50);
 		int id6 = journal.makeEntry("sixth", null);
+		wait(50);
+		// TODO: this code all assumes time advances forward consistently
+		// and I am taking NOTHING for granted
+		LocalDateTime afterAll = LocalDateTime.now();
 		
 		JournalEntry m1 = journal.getEntryByID(id1);
 		JournalEntry m2 = journal.getEntryByID(id2);
@@ -234,24 +244,62 @@ class JournalTest {
 		JournalEntry m6 = journal.getEntryByID(id6);
 		
 		List<JournalEntry> entries = journal.getEntriesAfter(m3.timestamp, 10);
-		assertEquals(4, entries.size());
+		assertEquals(3, entries.size());
 		assertEquals(m6, entries.get(0));
 		assertEquals(m5, entries.get(1));
 		assertEquals(m4, entries.get(2));
-		assertEquals(m3, entries.get(3));
 		
 		journal.deleteEntry(m4);
 		entries = journal.getEntriesAfter(m2.timestamp, 10);
-		assertEquals(4, entries.size());
+		assertEquals(3, entries.size());
+		assertEquals(m6, entries.get(0));
+		assertEquals(m5, entries.get(1));
+		assertEquals(m3, entries.get(2));
+		
+		entries = journal.getEntriesAfter(m2.timestamp, 2);
+		assertEquals(2, entries.size());
+		assertEquals(m6, entries.get(0));
+		assertEquals(m5, entries.get(1));
+
+		entries = journal.getEntriesAfter(m6.timestamp, 5);
+		assertTrue(entries.isEmpty());
+		entries = journal.getEntriesAfter(m6.timestamp, 0);
+		assertTrue(entries.isEmpty());
+		
+		entries = journal.getEntriesAfter(t2, 5);
+		assertEquals(1, entries.size());
+		assertEquals(m6, entries.get(0));
+		
+		entries = journal.getEntriesAfter(t2, 0);
+		assertTrue(entries.isEmpty());
+		
+		entries = journal.getEntriesAfter(t1, 5);
+		assertEquals(3, entries.size());
+		assertEquals(m6, entries.get(0));
+		assertEquals(m5, entries.get(1));
+		assertEquals(m3, entries.get(2));
+		
+		entries = journal.getEntriesAfter(t1, 2);
+		assertEquals(2, entries.size());
+		assertEquals(m6, entries.get(0));
+		assertEquals(m5, entries.get(1));
+		
+		entries = journal.getEntriesAfter(beforeAll, 10);
+		assertEquals(5, entries.size());
 		assertEquals(m6, entries.get(0));
 		assertEquals(m5, entries.get(1));
 		assertEquals(m3, entries.get(2));
 		assertEquals(m2, entries.get(3));
+		assertEquals(m1, entries.get(4));
 		
-		entries = journal.getEntriesAfter(m2.timestamp, 2);
+//		System.out.println("here");
+		entries = journal.getEntriesAfter(beforeAll, 2);
 		assertEquals(2, entries.size());
-		assertEquals(m3, entries.get(0));
-		assertEquals(m2, entries.get(1));
+		assertEquals(m6, entries.get(0));
+		assertEquals(m5, entries.get(1));
+		
+		entries = journal.getEntriesAfter(afterAll, 5);
+		assertTrue(entries.isEmpty());
 	}
 	
 	@Test
@@ -263,17 +311,25 @@ class JournalTest {
 		assertFalse(journal.isArchived());
 		assertFalse(journal.isDeleted());
 		
+		LocalDateTime beforeAll = LocalDateTime.now();
+		wait(50);
 		int id1 = journal.makeEntry("first", null);
 		wait(50);
 		int id2 = journal.makeEntry("second", null);
+		wait(50);
+		LocalDateTime t1 = LocalDateTime.now();
 		wait(50);
 		int id3 = journal.makeEntry("third", null);
 		wait(50);
 		int id4 = journal.makeEntry("fourth", null);
 		wait(50);
+		LocalDateTime t2 = LocalDateTime.now();
+		wait(50);
 		int id5 = journal.makeEntry("fifth", null);
 		wait(50);
 		int id6 = journal.makeEntry("sixth", null);
+		wait(50);
+		LocalDateTime afterAll = LocalDateTime.now();
 		
 		JournalEntry m1 = journal.getEntryByID(id1);
 		JournalEntry m2 = journal.getEntryByID(id2);
@@ -283,24 +339,50 @@ class JournalTest {
 		JournalEntry m6 = journal.getEntryByID(id6);
 		
 		List<JournalEntry> entries = journal.getEntriesBefore(m4.timestamp, 10);
-		assertEquals(4, entries.size());
-		assertEquals(m4, entries.get(0));
-		assertEquals(m3, entries.get(1));
-		assertEquals(m2, entries.get(2));
-		assertEquals(m1, entries.get(3));
+		assertEquals(3, entries.size());
+		assertEquals(m3, entries.get(0));
+		assertEquals(m2, entries.get(1));
+		assertEquals(m1, entries.get(2));
 		
 		journal.deleteEntry(m3);
 		entries = journal.getEntriesBefore(m5.timestamp, 10);
-		assertEquals(4, entries.size());
-		assertEquals(m5, entries.get(0));
-		assertEquals(m4, entries.get(1));
-		assertEquals(m2, entries.get(2));
-		assertEquals(m1, entries.get(3));
+		assertEquals(3, entries.size());
+		assertEquals(m4, entries.get(0));
+		assertEquals(m2, entries.get(1));
+		assertEquals(m1, entries.get(2));
 		
 		entries = journal.getEntriesBefore(m5.timestamp, 2);
 		assertEquals(2, entries.size());
-		assertEquals(m5, entries.get(0));
-		assertEquals(m4, entries.get(1));
+		assertEquals(m4, entries.get(0));
+		assertEquals(m2, entries.get(1));
+		
+		entries = journal.getEntriesBefore(t1, 4);
+		assertEquals(2, entries.size());
+		assertEquals(m2, entries.get(0));
+		assertEquals(m1, entries.get(1));
+		
+		entries = journal.getEntriesBefore(t1, 1);
+		assertEquals(1, entries.size());
+		assertEquals(m2, entries.get(0));
+
+		entries = journal.getEntriesBefore(beforeAll, 5);
+		assertTrue(entries.isEmpty());
+		entries = journal.getEntriesBefore(t2, 0);
+		assertTrue(entries.isEmpty());
+
+//		System.out.println("here");
+		entries = journal.getEntriesBefore(afterAll, 2);
+		assertEquals(2, entries.size());
+		assertEquals(m6, entries.get(0));
+		assertEquals(m5, entries.get(1));
+
+		entries = journal.getEntriesBefore(afterAll, 10);
+		assertEquals(5, entries.size());
+		assertEquals(m6, entries.get(0));
+		assertEquals(m5, entries.get(1));
+		assertEquals(m4, entries.get(2));
+		assertEquals(m2, entries.get(3));
+		assertEquals(m1, entries.get(4));
 	}
 	
 	@Test

@@ -37,6 +37,10 @@ public class JournalEntry {
 	 * ID of this entry
 	 */
 	public int id;
+	/**
+	 * Index of this entry in the list
+	 */
+	public int index;
 	
 	/**
 	 * Creates a new journal entry
@@ -68,6 +72,11 @@ public class JournalEntry {
 	
 	public void delete() {
 		this.deleted = true;
+		if (this.hasAttachments()) {
+			for (Attachment a : this.attachments) {
+				a.delete();
+			}
+		}
 	}
 	
 	public boolean isDeleted() {
