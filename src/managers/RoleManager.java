@@ -54,7 +54,6 @@ public class RoleManager {
 			return false;
 		}
 		rolesToAlters.put(role, new HashSet<Alter>());
-		// TODO: IO lol
 		return true;
 	}
 

@@ -4,21 +4,17 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 import core.Alter;
 import data.FrontEntry;
 import data.FrontStatus;
-import data.TimeButComparable;
-import edu.ncsu.csc316.dsa.Position;
 
 /**
  * Class for managing front history. Goals
@@ -26,8 +22,6 @@ import edu.ncsu.csc316.dsa.Position;
  * edit front history entries
  * delete front history entries (done, easyish)
  * search (by alter, front type, date/time, note content)
- * 
- * TODO: rework to only load from file when called -> dump after
  */
 public class FrontHistoryManager {
 	// List<FrontEntry> will be sorted oldest -> most recent (addLast is very efficient)
@@ -169,8 +163,6 @@ public class FrontHistoryManager {
 	 * @param before timestamp to match
 	 * @param max num number of entries to get
 	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1)
-	 * 
-	 * TODO: idea, paginate and do another search for entries before the timestamp of the last entry on the previous page c:
 	 */
 	public List<FrontEntry> getFrontHistoryBefore(Alter alter, LocalDateTime before) {
 		// if there are no messages or the caller doesnt want messages for some reason
@@ -220,8 +212,6 @@ public class FrontHistoryManager {
 	 * @param before timestamp to match
 	 * @param max num number of entries to get
 	 * @return ArrayList[FrontEntry] of matching entries, sorted from most recent (at index 0) -> oldest (size() - 1)
-	 * 
-	 * TODO: idea, paginate and do another search for entries before the timestamp of the last entry on the previous page c:
 	 */
 	public List<FrontEntry> getFrontHistoryAfter(Alter alter, LocalDateTime after) {
 		// if there are no messages or the caller doesnt want messages for some reason
@@ -432,7 +422,6 @@ public class FrontHistoryManager {
 		List<Runnable> threads = new ArrayList<Runnable>();
 		
 		for (Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
-			// TODO: i don't think I need to use a Collections.synchronizedMap() for this map because i'm just modifying entries
 			List<FrontEntry> resultsForThisEntry = Collections.synchronizedList(new ArrayList<FrontEntry>());
 			results.put(entry.getKey(), resultsForThisEntry);
 			threads.addLast(() -> this.searchByTypeWorker(entry.getValue(), type, resultsForThisEntry));
@@ -458,7 +447,6 @@ public class FrontHistoryManager {
 		List<Runnable> threads = new ArrayList<Runnable>();
 		
 		for (Entry<Alter, List<FrontEntry>> entry : frontHistory.entrySet()) {
-			// TODO: i don't think I need to use a Collections.synchronizedMap() for this map because i'm just modifying entries
 			List<FrontEntry> resultsForThisEntry = Collections.synchronizedList(new ArrayList<FrontEntry>());
 			results.put(entry.getKey(), resultsForThisEntry);
 			threads.addLast(() -> this.searchByContentWorker(entry.getValue(), content, resultsForThisEntry));

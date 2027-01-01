@@ -6,8 +6,6 @@ import java.util.*;
 import core.Alter;
 import data.FrontEntry;
 import data.FrontStatus;
-import data.TimeButComparable;
-import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
 
 /**
  * Helper class for managing front entries and front history

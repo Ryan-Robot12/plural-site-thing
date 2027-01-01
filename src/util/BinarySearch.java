@@ -31,8 +31,7 @@ public class BinarySearch<V> {
 
         while (low <= high) {
             int mid = low + (high - low) / 2;
-            T current = data.get(mid);
-            V item = extractor.apply(current);
+            V item = extractor.apply(data.get(mid));
             // list is sorted in ascending order
             // if res > 0, item is greater than what we are looking for
             // so go lower/earlier in the list

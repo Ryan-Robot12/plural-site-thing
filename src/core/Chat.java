@@ -6,44 +6,58 @@ import java.util.Comparator;
 import java.util.List;
 
 import data.ChatMessage;
-import data.ChatMessage;
-import data.ChatMessage;
-import data.TimeButComparable;
-import edu.ncsu.csc316.dsa.list.positional.PositionalList;
-import edu.ncsu.csc316.dsa.map.Map;
-import edu.ncsu.csc316.dsa.map.Map.Entry;
-import edu.ncsu.csc316.dsa.map.search_tree.BinarySearchTreeMap;
-import edu.ncsu.csc316.dsa.map.search_tree.RedBlackTreeMap;
+
 import util.BinarySearch;
-import edu.ncsu.csc316.dsa.Position;
-import edu.ncsu.csc316.dsa.list.positional.PositionalLinkedList;
 
 /**
  * Class for keeping track of a chat between two (currently, planning for more) alters
- * TODO: switch to ArrayList
  */
 public class Chat {
+	/**
+	 * First alter
+	 */
 	private Alter alter1;
+	/**
+	 * Second alter
+	 */
 	private Alter alter2;
+	/**
+	 * List of messages sent in this chat
+	 */
 	private List<ChatMessage> messages;
-//	private BinarySearchTreeMap<Integer, ChatMessage> messages;
-//	private BinarySearchTreeMap<TimeButComparable, ChatMessage> messageTimes;
+	/**
+	 * Flag for marking this chat as archived
+	 */
 	private boolean archived;
+	/**
+	 * Flag for marking this chat as deleted
+	 */
 	private boolean deleted;
+	/**
+	 * ID of this chat
+	 */
 	private int id;
-	private int currentSearchIndex = -1;
+	// not yet implemented, would be used for search pagination
+//	private int currentSearchIndex = -1;
+	/**
+	 * Number of deleted messages, used for creating new messages with the correct ID
+	 */
 	private int numDeletedMessages = 0;
-	private boolean reversed = false;
+	/**
+	 * Helper to search by time
+	 */
 	private BinarySearch<LocalDateTime> timeSearcher;
+	/**
+	 * Helper to search by message ID
+	 */
 	private BinarySearch<Integer> idSearcher;
 	
-	// TODO: add support for multiple alters
-
 	// this path is for new chats
 	/**
 	 * Creates a blank chat between two given alters
 	 * @param alter1 the first alter
 	 * @param alter2 the second alter
+	 * @param id ID of this chat
 	 */
 	public Chat(Alter alter1, Alter alter2, int id) {
 		this(alter1, alter2, new ArrayList<ChatMessage>(), false, id);
@@ -65,10 +79,20 @@ public class Chat {
 		this.alter1 = alter1;
 		this.alter2 = alter2;
 		this.messages = new ArrayList<ChatMessage>();
+		// recalc ids when reloading or coming from a cold start
+		int idCounter = 0;
+		// for each initial message
 		for (ChatMessage message : initialMessages) {
 			// only add if it is a message sent by the alters in the chat
 			if (message.getSender().equals(alter1) || message.getSender().equals(alter2)) {
+				// add message to list
 				this.messages.addLast(message);
+				// update index in array
+				this.messages.getLast().index = idCounter;
+				// update message id
+				this.messages.getLast().setId(idCounter);
+				// increment counter
+				idCounter++;
 			}
 		}
 		this.archived = archived;
@@ -78,22 +102,40 @@ public class Chat {
 		this.idSearcher = new BinarySearch<Integer>(Comparator.naturalOrder());
 	}
 	
+	/**
+	 * Gets the ID of this chat
+	 * @return ID of this chat
+	 */
 	public int getID() {
 		return this.id;
 	}
-	
+
+	/**
+	 * Checks if this chat has been marked as archived
+	 * @return True if it has
+	 */
 	public boolean isArchived() {
 		return this.archived;
 	}
-	
+
+	/**
+	 * Checks if this chat has been marked as deleted
+	 * @return True if it has
+	 */
 	public boolean isDeleted() {
 		return this.deleted;
 	}
 	
+	/**
+	 * Marks this chat as archived
+	 */
 	public void archive() {
 		this.archived = true;
 	}
 	
+	/**
+	 * Marks this chat as unarchived
+	 */
 	public void unarchive() {
 		this.archived = false;
 	}
@@ -103,21 +145,33 @@ public class Chat {
 	 * Deleting all messages also deletes all attachments.
 	 */
 	public void delete() {
+		// if we're already deleted, do nothing
 		if (this.isDeleted()) {
 			return;
 		}
 		this.deleted = true;
+		// delete each message and their attachments
 		for (ChatMessage message : this.messages) {
 			message.delete();
 		}
-		this.numDeletedMessages = messages.size();
+		// update numDeletedMessages
+		this.numDeletedMessages += messages.size();
+		// clear array
 		this.messages = new ArrayList<ChatMessage>();
 	}
 	
+	/**
+	 * Gets the first alter in this chat
+	 * @return Alter object
+	 */
 	public Alter getFirstAlter() {
 		return alter1;
 	}
 	
+	/**
+	 * Gets the second alter in this chat
+	 * @return Alter object
+	 */
 	public Alter getSecondAlter() {
 		return alter2;
 	}
@@ -172,10 +226,20 @@ public class Chat {
 		}
 	}
 	
+	/**
+	 * Helper method make my scuffed binary search code work
+	 * @param m message to get the ID of
+	 * @return ID of the message
+	 */
 	private Integer getMessageID(ChatMessage m) {
 		return (Integer)m.getId();
 	}
-	
+
+	/**
+	 * Helper method make my scuffed binary search code work
+	 * @param m message to get the timestamp of
+	 * @return timestamp of the message
+	 */
 	private LocalDateTime getMessageTimestamp(ChatMessage m) {
 		return m.getTimestamp();
 	}
@@ -215,20 +279,27 @@ public class Chat {
 		return true;
 	}
 	
+	/**
+	 * Gets a message by its ID
+	 * @param id ID of the message
+	 * @return ChatMessage with the given ID, or null
+	 */
 	public ChatMessage getMessageById(int id) {
 		if (id < 0) {
 			return null;
 		}
 		int index = this.idSearcher.search(this.messages, id, this::getMessageID);
-		if (index < 0 || index >= this.messages.size()) {
+		// because of how java processes OR, if the index is out of range of the messages list
+		// it still won't reach .get(index)
+		if (index < 0 || index >= this.messages.size() || this.messages.get(index).getId() != id) {
 			return null;
 		}
 		return this.messages.get(index);
 	}
 
 	/**
-	 * 
-	 * @return
+	 * Gets an iterable object over all of the chat messages in this chat in order of most recent -> latest
+	 * @return Iterable<ChatMessage>, or null if this chat has been deleted
 	 */
 	public Iterable<ChatMessage> iterableMessages() {
 		if (this.isDeleted()) {
@@ -236,7 +307,11 @@ public class Chat {
 		}
 		return messages.reversed();
 	}
-	
+
+	/**
+	 * Gets the list of chat messages in this chat in order of most recent -> latest
+	 * @return List<ChatMessage>, or null if this chat has been deleted
+	 */
 	public List<ChatMessage> getMessages() {
 		if (this.isDeleted()) {
 			return null;
@@ -244,6 +319,15 @@ public class Chat {
 		return messages.reversed();
 	}
 	
+	/**
+	 * Gets the message after the given message
+	 * @param message message to get the next message for
+	 * @return the next ChatMessage, or null if:
+	 * there are no messages, 
+	 * this chat is deleted, 
+	 * message is null, 
+	 * there are no more messages
+	 */
 	public ChatMessage messageAfter(ChatMessage message) {
 		if (messages.isEmpty() || this.isDeleted() || message == null || message.index + 1>= this.messages.size()) {
 			return null;
@@ -251,6 +335,15 @@ public class Chat {
 		return this.messages.get(message.index + 1);
 	}
 	
+	/**
+	 * Gets the message before the given message
+	 * @param message message to get the previous message for
+	 * @return the next ChatMessage, or null if:
+	 * there are no messages, 
+	 * this chat is deleted, 
+	 * message is null, 
+	 * the given message is the first
+	 */
 	public ChatMessage messageBefore(ChatMessage message) {
 		if (messages.isEmpty() || this.isDeleted() || message == null || message.index - 1 < 0) {
 			return null;
@@ -258,6 +351,15 @@ public class Chat {
 		return this.messages.get(message.index - 1);
 	}
 
+	/**
+	 * Gets the messages after a given timestamp.
+	 * @param after Timestamp to get all messages after
+	 * @param num number of messages to get. Must be > 0, otherwise empty list
+	 * @return ArrayList<ChatMessage> of max length num, sorted most recent -> oldest. Will be empty if:
+	 * this chat is empty,
+	 * num <= 0,
+	 * this chat has been deleted
+	 */
 	public List<ChatMessage> getMessagesAfter(LocalDateTime after, int num) {
 		// if there are no messages or the caller doesnt want messages for some reason
 		// or this chat is deleted
@@ -266,32 +368,26 @@ public class Chat {
 			return new ArrayList<ChatMessage>();
 		}
 		if (!this.messages.getFirst().getTimestamp().isBefore(after)) {
-//			System.out.println("branch1");
-//			return this.messages.subList(Math.max(0, this.messages.size() - num), this.messages.size()).reversed();
-//			return this.messages.subList(Math.max(this.messages.size() - num, 0), this.messages.size()).reversed();
 			return this.messages.subList(Math.max(0, this.messages.size() - num), this.messages.size()).reversed();
 		}
 		int lastIndexBefore = this.timeSearcher.search(this.messages, after, this::getMessageTimestamp);
 		if (lastIndexBefore < 0 || lastIndexBefore + 1 >= this.messages.size()) {
 			return new ArrayList<ChatMessage>();
 		}
-//		ChatMessage cursor = this.messages.get(lastIndexBefore);
-//		while (lastIndexBefore > 0 && cursor != null && cursor.timestamp.isAfter(after)) {
-//			cursor = this.entryBefore(cursor);
-//			lastIndexBefore--;
-//		}
-//		System.out.println("branch2");
 		int fromIndex = Math.max(this.messages.size() - num, lastIndexBefore + 1);
 		// return the list of matches
 		return this.messages.subList(fromIndex, this.messages.size()).reversed();
 	}
 
 	/**
-	 * Gets a `num` messages before a given timestamp. Please test this extensively
+	 * Gets a `num` messages before a given timestamp.
 	 * @param before timestamp to get messages before
 	 * @param num number of messages to get
-	 * @return a List of messages, or null if any of the following apply: num is less than zero / there are no messages in this chat / some other edge case idk fhade
-	 */
+	 * @return ArrayList<ChatMessage> of max length num, sorted most recent -> oldest. Will be empty if:
+	 * this chat is empty,
+	 * num <= 0,
+	 * this chat has been deleted
+ 	 */
 	public List<ChatMessage> getMessagesBefore(LocalDateTime before, int num) {
 		// if there are no messages or the caller doesnt want messages for some reason
 		// or this chat is deleted
@@ -300,8 +396,6 @@ public class Chat {
 			return new ArrayList<ChatMessage>();
 		}
 		if (!this.messages.getLast().getTimestamp().isAfter(before)) {
-//			System.out.println("branch1");
-			// Math.min(num, this.messages.size())
 			return this.messages.subList(Math.max(this.messages.size() - num, 0), this.messages.size()).reversed();
 		}
 		int lastIndexBefore = this.timeSearcher.search(this.messages, before, this::getMessageTimestamp);
@@ -309,7 +403,6 @@ public class Chat {
 			return new ArrayList<ChatMessage>();
 		}
 		while (lastIndexBefore > 0 && !this.messages.get(lastIndexBefore).getTimestamp().isBefore(before)) {
-//			System.out.println("iter");
 			lastIndexBefore--;
 		}
 		// return the list of matches
@@ -324,11 +417,12 @@ public class Chat {
 	/**
 	 * Gets the latest messages in this chat.
 	 * @param num number of messages to get
-	 * @return a List<ChatMessages> that can be empty, or null if num <= 0 or if this chat is deleted
+	 * @return a List<ChatMessages> that can be empty, or null if num <= 0 or if this chat is deleted. 
+	 * List is sorted most recent -> oldest
 	 */
 	public List<ChatMessage> getLatestMessages(int num) {
 		// validate number of messages
-		if (num <= 0 || this.isDeleted()) {
+		if (this.isDeleted() || num <= 0) {
 			return null;
 		}
 		// can we save ourselves some work
@@ -341,12 +435,22 @@ public class Chat {
 		return this.messages.subList(fromIndex, this.messages.size()).reversed();
 	}
 
-	// search first 10, or none
+	/**
+	 * Gets the latest messages in this chat from the given alter.
+	 * @param sender the alter to retrieve messages for
+	 * @param maxNum number of messages to get
+	 * @return a List<ChatMessages> that can be empty, or null if num <= 0 or if this chat is deleted.
+	 * List is sorted most recent -> oldest
+	 */
 	public List<ChatMessage> getMessages(Alter sender, int maxNum) {
-		if (messages.isEmpty() || this.isDeleted()) {
+		if (this.isDeleted() || maxNum <= 0) {
 			return null;
 		}
-		this.currentSearchIndex = 0;
+		// can we save ourselves some work
+		if (messages.isEmpty()) {
+			return new ArrayList<ChatMessage>();
+		}
+//		this.currentSearchIndex = 0;
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
 		for (ChatMessage message : messages.reversed()) {
 			if (message.getSender().equals(sender)) {
@@ -355,7 +459,7 @@ public class Chat {
 					return matches;
 				}
 			}
-			this.currentSearchIndex++;
+//			this.currentSearchIndex++;
 		}
 		return matches;
 	}
@@ -377,7 +481,14 @@ public class Chat {
 //		}
 //		return matches;
 //	}
-//
+
+	/**
+	 * Gets the latest messages in this chat that contain the given characters.
+	 * @param content the content to search for
+	 * @param maxNum number of messages to get
+	 * @return a List<ChatMessages> that can be empty, or null if num <= 0 or if this chat is deleted.
+	 * List is sorted most recent -> oldest
+	 */
 	public List<ChatMessage> search(String content, int maxNum) {
 		if (this.isDeleted() || content == null) {
 			return null;
@@ -386,7 +497,7 @@ public class Chat {
 			return new ArrayList<ChatMessage>();
 		}
 		content = content.toLowerCase();
-		this.currentSearchIndex = 0;
+//		this.currentSearchIndex = 0;
 		List<ChatMessage> matches = new ArrayList<ChatMessage>();
 		for (ChatMessage message : messages.reversed()) {
 			if (message.getContent().toLowerCase().contains(content)) {
@@ -395,7 +506,7 @@ public class Chat {
 					return matches;
 				}
 			}
-			this.currentSearchIndex++;
+//			this.currentSearchIndex++;
 		}
 		return matches;
 	}
@@ -417,10 +528,18 @@ public class Chat {
 //		return matches;
 //	}
 	
+	/**
+	 * Gets the number of messages sent in this chat
+	 * @return number of messages in this chat
+	 */
 	public int numMessages() {
 		return this.messages.size();
 	}
 	
+	/**
+	 * Checks if this chat has no messages in it
+	 * @return True if numMessages() == 0
+	 */
 	public boolean isEmpty() {
 		return this.numMessages() == 0;
 	}

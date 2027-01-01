@@ -54,7 +54,6 @@ public class GroupManager {
 			return false;
 		}
 		groups.put(group, new HashSet<Alter>());
-		// TODO: IO lol
 		return true;
 	}
 

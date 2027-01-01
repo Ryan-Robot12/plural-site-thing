@@ -55,7 +55,6 @@ public class GenderManager {
 			return false;
 		}
 		genders.put(gender, new HashSet<Alter>());
-		// TODO: IO lol
 		return true;
 	}
 

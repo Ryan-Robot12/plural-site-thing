@@ -10,6 +10,7 @@ import data.JournalEntry;
 import data.Attachment;
 
 import java.awt.Color;
+import java.io.File;
 
 /**
  * Class to represent an alter and all relevant data, including:
@@ -28,6 +29,8 @@ import java.awt.Color;
  * a map of extra fields (e.g. {trigger: oreos, likes: oreos})
  */
 public class Alter {
+	// i'm not writing comments for all these
+	// this should all be self explanatory:
 	private String systemID;
 	private String alterID;
 	private String firstName;
@@ -50,7 +53,7 @@ public class Alter {
 	 */
 	public Alter(String systemID, String alterID) {
 		this(systemID, alterID, "", "", 0, new ArrayList<String>(), new ArrayList<String>(), "", new HashMap<String, String>(),
-				new Color(0, 0, 0), new HashMap<String, String>(), false, false, new Journal());
+				new Color(0, 0, 0), new HashMap<String, String>(), false, new Journal());
 	}
 
 	/**
@@ -72,9 +75,9 @@ public class Alter {
 	 */
 	public Alter(String systemID, String alterID, String firstName, String lastName, int age,
 					List<String> roles, List<String> pronouns, String note, Map<String, String> images,
-					Color color, Map<String, String> extraFields, boolean deleted, boolean archived, Journal journal) {
-		setSystemID(systemID);
-		setAlterID(alterID);
+					Color color, Map<String, String> extraFields, boolean archived, Journal journal) {
+		this.systemID = systemID;
+		this.alterID = alterID;
 		setFirst(firstName);
 		setLast(lastName);
 		setAge(age);
@@ -84,10 +87,10 @@ public class Alter {
 		setImages(images);
 		setColor(color);
 		this.extraFields = extraFields;
-		setDeleted(deleted);
-		setArchived(archived);
+		this.archived = archived;
 		this.journal = journal;
 		this.journal.setAlter(this);
+		this.deleted = false;
 	}
 	
 	/**
@@ -107,156 +110,318 @@ public class Alter {
 		journal.makeEntry(entry, attachmentPaths);
 	}
 	
+	/**
+	 * Archives this alter's journal
+	 */
 	public void archiveJournal() {
 		journal.archive();
 	}
 	
+	/**
+	 * Checks if this alter's journal is deleted
+	 * @return true if it is
+	 */
 	public boolean isJournalArchived() {
 		return this.journal.isArchived();
 	}
 	
+	/**
+	 * Unarchives this alter's journal
+	 */
 	public void unarchiveJournal() {
 		journal.unarchive();
 	}
 	
+	/**
+	 * Deletes this alter's journal
+	 */
 	public void deleteJournal() {
 		journal.delete();
 	}
 	
+	/**
+	 * Checks if this alter's journal has been marked as deleted
+	 * @return true if it has been
+	 */
 	public boolean isJournalDeleted() {
 		return this.journal.isDeleted();
 	}
 	
+	/**
+	 * Gets and returns this alter's journal, or null
+	 * @return Journal object, or null
+	 */
 	public Journal getJournal() {
 		return this.journal;
 	}
 	
+	/**
+	 * Gets and returns an Iterable object of JournalEntries, most recent first
+	 * @return Iterable<JournalEntry> or null
+	 */
 	public Iterable<JournalEntry> getJournalEntries() {
-		return journal.getAllEntries();
+		return journal.getAllEntries().reversed();
 	}
 	
+	/**
+	 * Marks a journal entry as deleted
+	 * @param entry entry to delete
+	 * @return true if success
+	 */
 	public boolean deleteJournalEntry(JournalEntry entry) {
 		return journal.deleteEntry(entry);
 	}
 	
+	/**
+	 * Marks a journal entry as deleted
+	 * @param entryID ID of the entry to delete
+	 * @return true if success
+	 */
 	public boolean deleteJournalEntry(int entryID) {
 		return journal.deleteEntry(entryID);
 	}
 	
+	/**
+	 * Gets this alter's system ID
+	 * @return system ID
+	 */
 	public String getSystemID() {
 		return systemID;
 	}
-
-	public void setSystemID(String systemID) {
-		this.systemID = systemID;
-	}
-
+	/**
+	 * Gets this alter's ID
+	 * @return alter ID
+	 */
 	public String getAlterID() {
 		return alterID;
 	}
 
-	public void setAlterID(String alterID) {
-		this.alterID = alterID;
-	}
-
-	public String getFname() {
+	/**
+	 * Gets the first name of this alter
+	 * @return first name
+	 */
+	public String getFirstName() {
 		return firstName;
 	}
 
+	/**
+	 * Sets the first name of this alter
+	 * param fname first name
+	 */
 	public void setFirst(String fname) {
 		this.firstName = fname;
 	}
 
-	public String getLname() {
+	/**
+	 * Gets the last name of this alter
+	 * @return last name
+	 */
+	public String getLastName() {
 		return lastName;
 	}
 
+	/**
+	 * Sets the last name of this alter
+	 * param lname last name
+	 */
 	public void setLast(String lname) {
 		this.lastName = lname;
 	}
 
+	/**
+	 * Gets the age of this alter
+	 * @return age
+	 */
 	public int getAge() {
 		return age;
 	}
 
+	/**
+	 * Sets the age of this alter
+	 * param age the age
+	 */
 	public void setAge(int age) {
 		this.age = age;
 	}
 
+	/**
+	 * Gets the roles this alter has
+	 * @return List<String> of roles
+	 */
 	public List<String> getRoles() {
 		return roles;
 	}
 
+	/**
+	 * Sets the roles this alter has
+	 * @param roles List<String> of roles
+	 */
 	public void setRoles(List<String> roles) {
 		this.roles = roles;
 	}
 
+	/**
+	 * Gets the pronouns this alter has
+	 * @return List<String> of pronouns
+	 */
 	public List<String> getPronouns() {
 		return pronouns;
 	}
 
+	/**
+	 * Sets the pronouns this alter has
+	 * @param pronouns List<String> of pronouns
+	 */
 	public void setPronouns(List<String> pronouns) {
 		this.pronouns = pronouns;
 	}
 
+	/**
+	 * Gets the note this alter has
+	 * @return the alter's note
+	 */
 	public String getNote() {
 		return note;
 	}
 
+	/**
+	 * Sets the note this alter has
+	 * @param note the alter's note
+	 */
 	public void setNote(String note) {
 		this.note = note;
 	}
 
-	public Map<String, String> getImgpaths() {
+	/**
+	 * Gets the Map of images associated with this alter
+	 * @return Map[String imageType, String filepath]
+	 */
+	public Map<String, String> getImagePaths() {
 		return images;
 	}
 
+	/**
+	 * Sets the Map of images associated with this alter
+	 * @return Map[String imageType, String filepath]
+	 */
 	public void setImages(Map<String, String> imgpaths) {
 		this.images = imgpaths;
 	}
 
+	/**
+	 * Gets the color of this alter's profile page
+	 * @return Color object
+	 */
 	public Color getColor() {
 		return color;
 	}
 
+	/**
+	 * Sets the color of this alter's profile page
+	 * @param color Color object to represent the alter's profile
+	 */
 	public void setColor(Color color) {
 		this.color = color;
 	}
 
+	/**
+	 * Gets the Map of extra fields associated with this alter
+	 * @return Map[fieldName, value]
+	 */
 	public Map<String, String> getExtraFields() {
 		return extraFields;
 	}
 	
+	/**
+	 * Adds a field to this alter
+	 * @param field field name
+	 * @param value value of the field
+	 * @return old value, or null
+	 */
 	public String addField(String field, String value) {
 		return extraFields.put(field, value);
 	}
-	
+
+	/**
+	 * Gets a field value of this alter
+	 * @param field field name
+	 * @return the field value, or null
+	 */
 	public String getField(String field) {
 		return extraFields.get(field);
 	}
-	
+
+	/**
+	 * Updates an existing field associated with this alter
+	 * @param field field name
+	 * @param value value of the field
+	 * @return old value, or null
+	 */
 	public String updateField(String field, String value) {
 		return extraFields.put(field, value);
 	}
-	
+
+	/**
+	 * Removes a field value of this alter
+	 * @param field field name
+	 * @return the removed field's value, or null
+	 */
 	public void removeField(String field) {
 		extraFields.remove(field);
 	}
 
+	/**
+	 * Checks if this alter has been marked as deleted
+	 * @return True if it has
+	 */
 	public boolean isDeleted() {
 		return deleted;
 	}
-
-	public void setDeleted(boolean deleted) {
-		this.deleted = deleted;
+	
+	/**
+	 * Helper function to delete files
+	 * @param path file path to attempt to delete
+	 */
+	private void deleteFile(String path) {
+		File file = new File(path);
+		if (!file.exists() || !file.isFile()) {
+			return;
+		}
+		try {
+			file.delete();
+		} catch (SecurityException err) {}
 	}
 
+	/**
+	 * Marks this alter as deleted and attempts to delete all associated files
+	 */
+	public void delete() {
+		this.deleted = true;
+		for (String filepath : this.images.values()) {
+			this.deleteFile(filepath);
+		}
+	}
+
+	/**
+	 * Checks if this alter has been marked as archived
+	 * @return True if it has
+	 */
 	public boolean isArchived() {
 		return archived;
 	}
-
-	public void setArchived(boolean archived) {
-		this.archived = archived;
+	
+	/**
+	 * Marks this alter as archived
+	 */
+	public void archive() {
+		this.archived = true;
+	}
+	
+	/**
+	 * Marks this alter as unarchived
+	 */
+	public void unarchive() {
+		this.archived = false;
 	}
 	
 	@Override

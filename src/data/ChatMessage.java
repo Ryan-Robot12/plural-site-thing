@@ -20,7 +20,7 @@ public class ChatMessage implements Comparable<ChatMessage> {
 	 */
 	private LocalDateTime timestamp;
 	/**
-	 * ID of this message // TODO: replace with positional list?
+	 * ID of this message
 	 */
 	private int id;
 	/**
@@ -103,6 +103,14 @@ public class ChatMessage implements Comparable<ChatMessage> {
 	 */
 	public int getId() {
 		return id;
+	}
+
+	/**
+	 * Sets the ID of this message
+	 * @return the ID of this message
+	 */
+	public void setId(int id) {
+		this.id = id;
 	}
 
 	/**
