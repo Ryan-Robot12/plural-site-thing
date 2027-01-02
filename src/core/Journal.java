@@ -155,10 +155,20 @@ public class Journal {
 		return newEntry.id;
 	}
 	
+	/**
+	 * Helper method to let the BinarySearcher class do its work
+	 * @param entry entry to get the ID for
+	 * @return ID of that entry
+	 */
 	private Integer getEntryID(JournalEntry entry) {
 		return (Integer)entry.id;
 	}
 	
+	/**
+	 * Helper method to let the BinarySearcher class do its work
+	 * @param entry entry to get the timestamp for
+	 * @return timestamp of that entry
+	 */
 	private LocalDateTime getEntryTimestamp(JournalEntry entry) {
 		return entry.timestamp;
 	}
@@ -167,7 +177,7 @@ public class Journal {
 	/**
 	 * Deletes a message from this journal
 	 * @param entry the entry to delete
-	 * @returns true if successful, false if the chat is archived or the removal was unsuccessful
+	 * @returns true if successful, false if this journal is archived or the removal was unsuccessful
 	 */
 	public boolean deleteEntry(JournalEntry entry) {
 		// if the entry cant exist or is already deleted, do nothing
@@ -195,9 +205,9 @@ public class Journal {
 	}
 
 	/**
-	 * Deletes a message from the chat
+	 * Deletes a message from this journal
 	 * @param entryID the ID of the entry to delete
-	 * @returns true if successful, false if the chat is archived/deleted
+	 * @returns true if successful, false if this journal is archived/deleted
 	 */
 	public boolean deleteEntry(int entryID) {
 		// if the message id cannot exist or this chat is archived, do nothing

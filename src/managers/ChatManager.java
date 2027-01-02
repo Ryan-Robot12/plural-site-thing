@@ -24,20 +24,24 @@ public class ChatManager {
 	 */
 	private int numDeletedChats;
 	
+	/**
+	 * Creates a new blank chat manager with no initial chats
+	 */
 	public ChatManager() {
 		this(new ArrayList<Chat>());
 	}
 	
+	/**
+	 * Creates a new ChatManager with the given initial chats
+	 * @param initialChats List of initial chats in the graph
+	 */
 	public ChatManager(List<Chat> initialChats) {
 		this.numDeletedChats = 0;
-		// scuffed but thisll only run once when the thing starts up so
-		// scuffed it will be
+		// setup variables
 		this.chats = new AdjacencyMapGraph<Alter, Chat>();
 		this.vertices = new HashMap<Alter, Graph.Vertex<Alter>>();
 		// for each chat in the initial list
 		for (Chat chat : initialChats) {
-//			System.out.println("first: " + chat.getFirstAlter());
-//			System.out.println("second: " + chat.getSecondAlter());
 			Graph.Vertex<Alter> firstVertex = vertices.get(chat.getFirstAlter());
 			Graph.Vertex<Alter> secondVertex = vertices.get(chat.getSecondAlter());
 			// if the alter hasn't been added to the graph
@@ -62,8 +66,14 @@ public class ChatManager {
 		}
 	}
 
+	/**
+	 * Gets a chat between two alters, or null if the chat does not exist
+	 * @param alter1 one of the alters in the chat
+	 * @param alter2 the other alter in the chat
+	 * @return Chat object between the two alters, or null if there is no chat between the two given alters
+	 */
 	public Chat getChat(Alter alter1, Alter alter2) {
-		if (alter1 == null || alter2 == null) {
+		if (alter1 == null || alter2 == null || alter1.equals(alter2)) {
 			return null;
 		}
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
@@ -75,6 +85,11 @@ public class ChatManager {
 		return chat == null ? null : chat.getElement();
 	}
 
+	/**
+	 * Gets all chats that an alter has
+	 * @param alter1 alter to get the chats for
+	 * @return Iterable[Graph.Edge[Chat]], or null if the alter is null or is not in the graph
+	 */
 	public Iterable<Graph.Edge<Chat>> getChats(Alter alter1) {
 		if (alter1 == null) {
 			return new ArrayList<Graph.Edge<Chat>>();
@@ -86,10 +101,20 @@ public class ChatManager {
 		return chats.outgoingEdges(v1);
 	}
 
+	/**
+	 * Gets all chats in the graph
+	 * @return Iterable[Graph.Edge[Chat]] of all chats known to this ChatManager
+	 */
 	public Iterable<Graph.Edge<Chat>> getAllChats() {
 		return chats.edges();
 	}
 
+	/**
+	 * Creates a new chat between the two given alters
+	 * @param alter1 first alter in the chat
+	 * @param alter2 the other alter in the chat
+	 * @return a reference to the new chat, or null if either alter is null, or alter1.equals(alter2)
+	 */
 	public Chat newChat(Alter alter1, Alter alter2) {
 		if (alter1 == null || alter2 == null || alter1.equals(alter2)) {
 			return null;
@@ -113,31 +138,53 @@ public class ChatManager {
 		return newChat;
 	}
 	
+	/**
+	 * Deletes the given chat from the graph
+	 * @param chat Chat object to delete
+	 * @return false if unsuccessful, true if the chat was successfully deleted
+	 */
 	public boolean deleteChat(Chat chat) {
+		// if the chat is null, do nothing
 		if (chat == null) {
 			return false;
 		}
+		// if the chat is already deleted, do nothing
 		if (chat.isDeleted()) {
 			return true;
 		}
+		// delegate to other deleteChat() method
 		return this.deleteChat(chat.getFirstAlter(), chat.getSecondAlter());
 	}
 
+	/**
+	 * Deletes the given chat from the graph
+	 * @param alter1 first alter in the chat
+	 * @param alter2 second alter in the chat
+	 * @return true if the chat was successfully deleted, false if not
+	 */
 	public boolean deleteChat(Alter alter1, Alter alter2) {
-		if (alter1 == null || alter2 == null) {
+		// if either alter is null, or theyre the same, do nothing
+		if (alter1 == null || alter2 == null || alter1.equals(alter2)) {
 			return false;
 		}
+		// get the vertices of the alters
 		Graph.Vertex<Alter> v1 = vertices.get(alter1);
 		Graph.Vertex<Alter> v2 = vertices.get(alter2);
+		// if either doesnt exist, the chat won't either
 		if (v1 == null || v2 == null) {
 			return false;
 		}
+		// get the edge to delete
 		Graph.Edge<Chat> toDelete = chats.getEdge(v1, v2);
+		// if there is no chat, do nothing
 		if (toDelete == null) {
 			return false;
 		}
+		// delete the chat
 		toDelete.getElement().delete();
+		// remove the edge from the graph
 		chats.removeEdge(toDelete);
+		// let the user know we're chill
 		return true;
 	}
 	
