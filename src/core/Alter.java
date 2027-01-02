@@ -97,8 +97,8 @@ public class Alter {
 	 * Makes a new entry in this alter's journal
 	 * @param entry the user's entry
 	 */
-	public void addJournalEntry(String entry) {
-		journal.makeEntry(entry);
+	public void addJournalEntry(String title, String entry) {
+		journal.makeEntry(title, entry);
 	}
 	
 	/**
@@ -106,8 +106,8 @@ public class Alter {
 	 * @param entry the user's entry
 	 * @param attachments a list of attachments in this entry
 	 */
-	public void makeEntry(String entry, List<String> attachmentPaths) {
-		journal.makeEntry(entry, attachmentPaths);
+	public void makeEntry(String title, String entry, List<String> attachmentPaths) {
+		journal.makeEntry(title, entry, attachmentPaths);
 	}
 	
 	/**

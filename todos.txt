@@ -6,7 +6,6 @@ general:
 - searching - allow for multiple consecutive searches, or just do searchAfter() or searchBefore() with the last entry timestamp
 - implement IO stuff
 Journal/JournalEntry:
-- allow JournalEntry to have a title and content, not just title
 - allow for tagging members in JournalEntry objects.
 - allow for visibility changes for JournalEntry objects
 Chat/ChatMessage:

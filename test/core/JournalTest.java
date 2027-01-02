@@ -25,15 +25,15 @@ class JournalTest {
 		assertEquals(alter, journal.getAlter());
 		assertEquals(0, journal.numEntries());
 		
-		int id1 = journal.makeEntry("first entry");
+		int id1 = journal.makeEntry("first", "first entry");
 		assertEquals(1, journal.numEntries());
 		
 		wait(100);
-		int id2 = journal.makeEntry("second entry");
+		int id2 = journal.makeEntry("second", "second entry");
 		assertEquals(2, journal.numEntries());
 		
 		wait(100);
-		int id3 = journal.makeEntry("third entry");
+		int id3 = journal.makeEntry("third", "third entry");
 		assertEquals(3, journal.numEntries());
 		
 //		System.out.println(journal.getEntryByID(id1));
@@ -41,6 +41,10 @@ class JournalTest {
 		assertEquals("first entry", journal.getEntryByID(id1).getContent());
 		assertEquals("second entry", journal.getEntryByID(id2).getContent());
 		assertEquals("third entry", journal.getEntryByID(id3).getContent());
+		
+		assertEquals("first", journal.getEntryByID(id1).title);
+		assertEquals("second", journal.getEntryByID(id2).title);
+		assertEquals("third", journal.getEntryByID(id3).title);
 	}
 	
 	@Test
@@ -52,33 +56,33 @@ class JournalTest {
 		assertFalse(journal.isArchived());
 		assertFalse(journal.isDeleted());
 		
-		int id1 = journal.makeEntry("first", null);
-		int id2 = journal.makeEntry("second", null);
-		int id3 = journal.makeEntry("third", null);
-		int id4 = journal.makeEntry("fourth", null);
-		int id5 = journal.makeEntry("fifth", null);
-		int id6 = journal.makeEntry("sixth", null);
+		int id1 = journal.makeEntry("first", "first entry", null);
+		int id2 = journal.makeEntry("second", "second entry", null);
+		int id3 = journal.makeEntry("third", "third entry", null);
+		int id4 = journal.makeEntry("fourth", "fourth entry", null);
+		int id5 = journal.makeEntry("fifth", "fifth entry", null);
+		int id6 = journal.makeEntry("sixth", "sixth entry", null);
 		
 		List<JournalEntry> recents = journal.getLatestEntries(8);
 		assertEquals(6, recents.size());
 		
-		assertEquals("sixth", recents.get(0).getContent());
-		assertEquals("fifth", recents.get(1).getContent());
-		assertEquals("fourth", recents.get(2).getContent());
-		assertEquals("third", recents.get(3).getContent());
-		assertEquals("second", recents.get(4).getContent());
-		assertEquals("first", recents.get(5).getContent());
+		assertEquals("sixth entry", recents.get(0).getContent());
+		assertEquals("fifth entry", recents.get(1).getContent());
+		assertEquals("fourth entry", recents.get(2).getContent());
+		assertEquals("third entry", recents.get(3).getContent());
+		assertEquals("second entry", recents.get(4).getContent());
+		assertEquals("first entry", recents.get(5).getContent());
 		
 		journal.deleteEntry(id3);
 		
 		recents = journal.getLatestEntries(8);
 		assertEquals(5, recents.size());
 		
-		assertEquals("sixth", recents.get(0).getContent());
-		assertEquals("fifth", recents.get(1).getContent());
-		assertEquals("fourth", recents.get(2).getContent());
-		assertEquals("second", recents.get(3).getContent());
-		assertEquals("first", recents.get(4).getContent());
+		assertEquals("sixth entry", recents.get(0).getContent());
+		assertEquals("fifth entry", recents.get(1).getContent());
+		assertEquals("fourth entry", recents.get(2).getContent());
+		assertEquals("second entry", recents.get(3).getContent());
+		assertEquals("first entry", recents.get(4).getContent());
 	}
 	
 	@Test
@@ -90,20 +94,20 @@ class JournalTest {
 		assertFalse(journal.isArchived());
 		assertFalse(journal.isDeleted());
 		assertNull(journal.entryAfter(null));
-		JournalEntry m = new JournalEntry(alter, "", 10);
+		JournalEntry m = new JournalEntry(alter, "", "", 10);
 		assertNull(journal.entryAfter(m));
-		
-		int id1 = journal.makeEntry("first", null);
+
+		int id1 = journal.makeEntry("first", "first entry", null);
 		wait(50);
-		int id2 = journal.makeEntry("second", null);
+		int id2 = journal.makeEntry("second", "second entry", null);
 		wait(50);
-		int id3 = journal.makeEntry("third", null);
+		int id3 = journal.makeEntry("third", "third entry", null);
 		wait(50);
-		int id4 = journal.makeEntry("fourth", null);
+		int id4 = journal.makeEntry("fourth", "fourth entry", null);
 		wait(50);
-		int id5 = journal.makeEntry("fifth", null);
+		int id5 = journal.makeEntry("fifth", "fifth entry", null);
 		wait(50);
-		int id6 = journal.makeEntry("sixth", null);
+		int id6 = journal.makeEntry("sixth", "sixth entry", null);
 		
 		JournalEntry e1 = journal.getEntryByID(id1);
 		JournalEntry e2 = journal.getEntryByID(id2);
@@ -129,20 +133,20 @@ class JournalTest {
 		assertFalse(journal.isArchived());
 		assertFalse(journal.isDeleted());
 		assertNull(journal.entryBefore(null));
-		JournalEntry m = new JournalEntry(alter, "", 10);
+		JournalEntry m = new JournalEntry(alter, "", "", 10);
 		assertNull(journal.entryBefore(m));
-		
-		int id1 = journal.makeEntry("first", null);
+
+		int id1 = journal.makeEntry("first", "first entry", null);
 		wait(50);
-		int id2 = journal.makeEntry("second", null);
+		int id2 = journal.makeEntry("second", "second entry", null);
 		wait(50);
-		int id3 = journal.makeEntry("third", null);
+		int id3 = journal.makeEntry("third", "third entry", null);
 		wait(50);
-		int id4 = journal.makeEntry("fourth", null);
+		int id4 = journal.makeEntry("fourth", "fourth entry", null);
 		wait(50);
-		int id5 = journal.makeEntry("fifth", null);
+		int id5 = journal.makeEntry("fifth", "fifth entry", null);
 		wait(50);
-		int id6 = journal.makeEntry("sixth", null);
+		int id6 = journal.makeEntry("sixth", "sixth entry", null);
 		
 		JournalEntry e1 = journal.getEntryByID(id1);
 		JournalEntry e2 = journal.getEntryByID(id2);
@@ -396,12 +400,12 @@ class JournalTest {
 		assertTrue(journal.search("fish").isEmpty());
 		assertNull(journal.search(null));
 		
-		int id1 = journal.makeEntry("fishsticks", null);
-		int id2 = journal.makeEntry("fish-stacks", null);
-		int id3 = journal.makeEntry("i hate fish", null);
-		int id4 = journal.makeEntry("how many times can i tell you i hate f-sh", null);
-		int id5 = journal.makeEntry("fish-sure", null);
-		int id6 = journal.makeEntry("five", null);
+		int id1 = journal.makeEntry("stick", "fishsticks", null);
+		int id2 = journal.makeEntry("stack", "fish-stacks", null);
+		int id3 = journal.makeEntry("hate", "i hate fish", null);
+		int id4 = journal.makeEntry("i hate f-sh", "how many times can i tell you i hate f-sh", null);
+		int id5 = journal.makeEntry("sure", "fish-sure", null);
+		int id6 = journal.makeEntry("five", "five", null);
 		
 		JournalEntry m1 = journal.getEntryByID(id1);
 		JournalEntry m2 = journal.getEntryByID(id2);

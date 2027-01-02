@@ -18,6 +18,10 @@ public class JournalEntry {
 	 */
 	public Alter alter;
 	/**
+	 * Title of this entry
+	 */
+	public String title;
+	/**
 	 * What the alter wrote
 	 */
 	public String entryData;
@@ -48,16 +52,17 @@ public class JournalEntry {
 	 * @param entry
 	 * @param id
 	 */
-	public JournalEntry(Alter alter, String entry, int id) {
-		this(alter, entry, new ArrayList<Attachment>(), id);
+	public JournalEntry(Alter alter, String title, String entry, int id) {
+		this(alter, title, entry, new ArrayList<Attachment>(), id);
 	}
 	
-	public JournalEntry(Alter alter, String entry, List<Attachment> attachments, int id) {
-		this(alter, entry, LocalDateTime.now(), attachments, false, id);
+	public JournalEntry(Alter alter, String title, String entry, List<Attachment> attachments, int id) {
+		this(alter, title, entry, LocalDateTime.now(), attachments, false, id);
 	}
 
-	public JournalEntry(Alter alter, String entry, LocalDateTime timestamp, List<Attachment> attachments, boolean archived, int id) {
+	public JournalEntry(Alter alter, String title, String entry, LocalDateTime timestamp, List<Attachment> attachments, boolean archived, int id) {
 		this.alter = alter;
+		this.title = title;
 		this.entryData = entry;
 		this.timestamp = LocalDateTime.now();
 		this.attachments = attachments;

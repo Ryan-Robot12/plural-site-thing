@@ -12,10 +12,16 @@ import edu.ncsu.csc316.dsa.graph.Graph;
  */
 public class ChatManager {
 	/**
-	 * 
+	 * Graph of chats between different alters
 	 */
 	private Graph<Alter, Chat> chats;
+	/**
+	 * Map of alter : graph vertex of that alter
+	 */
 	private Map<Alter, Graph.Vertex<Alter>> vertices;
+	/**
+	 * number of deleted chats
+	 */
 	private int numDeletedChats;
 	
 	public ChatManager() {

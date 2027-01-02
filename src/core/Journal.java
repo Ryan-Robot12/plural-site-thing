@@ -132,8 +132,8 @@ public class Journal {
 		return alter;
 	}
 	
-	public int makeEntry(String message) {
-		return this.makeEntry(message, null);
+	public int makeEntry(String title, String message) {
+		return this.makeEntry(title, message, null);
 	}
 
 	/**
@@ -142,11 +142,14 @@ public class Journal {
 	 * @param attachmentPaths a list of attachments, if any
 	 * @returns the ID of the new message, or -1 if the journal is archived/deleted
 	 */
-	public int makeEntry(String message, List<String> attachmentPaths) {
-		if (this.isArchived() ||  this.isDeleted()) {
+	public int makeEntry(String title, String message, List<String> attachmentPaths) {
+		if (this.isArchived() || this.isDeleted()) {
 			return -1;
 		}
-		JournalEntry newEntry = new JournalEntry(this.alter, message, this.numDeletedEntries + entries.size());
+		if (message == null) {
+			message = "";
+		}
+		JournalEntry newEntry = new JournalEntry(this.alter, title, message, this.numDeletedEntries + entries.size());
 		this.entries.addLast(newEntry);
 		newEntry.index = this.entries.size() - 1;
 		return newEntry.id;
@@ -168,7 +171,7 @@ public class Journal {
 	 */
 	public boolean deleteEntry(JournalEntry entry) {
 		// if the entry cant exist or is already deleted, do nothing
-		if (entry == null || entry.isDeleted() || entry.index < 0 || entry.index >= this.entries.size()) {
+		if (this.isDeleted() || this.isArchived() || entry == null || entry.isDeleted() || entry.index < 0 || entry.index >= this.entries.size()) {
 			return false;
 		}
 		int index = entry.index;
@@ -410,7 +413,7 @@ public class Journal {
 //		this.currentSearchIndex = 0;
 		List<JournalEntry> matches = new ArrayList<JournalEntry>();
 		for (JournalEntry entry : entries) {
-			if (entry.getContent().toLowerCase().contains(content)) {
+			if (entry.getContent().toLowerCase().contains(content) || entry.title.toLowerCase().contains(content)) {
 				matches.addLast(entry);
 				if (matches.size() >= num) {
 					return matches;
